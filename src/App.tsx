@@ -1,16 +1,17 @@
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
-import AboutTheCompany from "./AboutTheCompany";
+import { Catalog } from './Catalog';
+import AboutTheCompany from './AboutTheCompany';
 import ProductCard from "./ProductCard";
 
 function App() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/" element={<AboutTheCompany />} />
-        <Route path="/about" element={<AboutTheCompany />} />
+        <Route path="/" element={<Navigate to="/catalog" replace />} />
+        <Route path="/catalog" element={<Catalog />} />
         <Route path="/product" element={<ProductCard />} />
-        <Route path="*" element={<Navigate to="/product" replace />} />
+        <Route path="/about" element={<AboutTheCompany />} />
       </Routes>
     </BrowserRouter>
   );

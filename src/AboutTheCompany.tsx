@@ -1,6 +1,5 @@
-
-import { useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
+import { useState, type FormEvent } from "react";
 import logo from "./assets/logo.jpg";
 import "./AboutTheCompany.css";
 
@@ -42,7 +41,7 @@ function AboutTheCompany() {
               <Link to="/login" className="login-button">
                 Войти
               </Link>
-              <Link to="/cart" className="product-cart-button">
+              <Link to="/cart" className="cart-button">
                 Корзина (1)
               </Link>
             </div>
