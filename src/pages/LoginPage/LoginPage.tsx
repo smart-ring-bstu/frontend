@@ -9,6 +9,7 @@ import AuthCard from '../../components/AuthCard/AuthCard'
 import TextField from '../../components/TextField/TextField'
 import Button from '../../components/Button/Button'
 import styles from '../authForm.module.css'
+import { Link } from 'react-router-dom'
 
 type Field = 'email' | 'password'
 // Partial<Record<...>> = объект, где у каждого поля МОЖЕТ быть текст ошибки
@@ -94,9 +95,9 @@ function LoginPage() {
               />
 
               {/* TODO: страницы восстановления пароля пока нет */}
-              <a href="#/forgot-password" className={styles.forgot}>
-                Забыли пароль?
-              </a>
+                <span className={styles.forgot}>
+  Забыли пароль?
+</span>
 
               {formError && (
                 <p className={styles.formError} role="alert">
@@ -110,7 +111,7 @@ function LoginPage() {
             </form>
 
             <p className={styles.switch}>
-              Нет аккаунта? <a href="#/register">Зарегистрироваться</a>
+                Нет аккаунта? <Link to="/register">Зарегистрироваться</Link>
             </p>
           </>
         )}

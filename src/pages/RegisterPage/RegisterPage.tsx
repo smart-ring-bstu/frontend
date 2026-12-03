@@ -9,7 +9,7 @@ import AuthCard from '../../components/AuthCard/AuthCard'
 import TextField from '../../components/TextField/TextField'
 import Button from '../../components/Button/Button'
 import styles from '../authForm.module.css'
-
+import { Link } from 'react-router-dom'
 type Field = 'name' | 'email' | 'password' | 'passwordRepeat' | 'agree'
 type FieldErrors = Partial<Record<Field, string>>
 
@@ -72,7 +72,7 @@ function RegisterPage() {
       >
         {user ? (
           <p className={styles.success}>
-            Аккаунт создан, <b>{user.name}</b>! Теперь можно <a href="#/login">войти</a>.
+            Аккаунт создан, <b>{user.name}</b>! Теперь можно <Link to="/login">войти</Link>.
           </p>
         ) : (
           <>
@@ -158,7 +158,7 @@ function RegisterPage() {
             </form>
 
             <p className={styles.switch}>
-              Уже есть аккаунт? <a href="#/login">Войти</a>
+              Уже есть аккаунт? <Link to="/login">Войти</Link>
             </p>
           </>
         )}

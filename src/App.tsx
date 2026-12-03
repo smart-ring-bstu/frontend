@@ -6,18 +6,29 @@ import AboutTheCompany from './AboutTheCompany';
 import CartPage from './pages/CartPage/CartPage';
 import AboutTheApp from './pages/AboutTheApp/AboutTheApp';
 
+import LoginPage from './pages/LoginPage/LoginPage';
+import RegisterPage from './pages/RegisterPage/RegisterPage';
+import ProductPage from './pages/ProductPage/ProductPage';
+
 function App() {
-  return (
-    <BrowserRouter>
-      <Routes>
-        <Route path="/" element={<Navigate to="/catalog" replace />} />
-        <Route path="/catalog" element={<Catalog />} />
-        <Route path="/about" element={<AboutTheCompany />} />
-        <Route path="/cart" element={<CartPage />} />
-        <Route path="/app" element={<AboutTheApp />} />
-      </Routes>
-    </BrowserRouter>
-  );
+    return (
+        <BrowserRouter>
+            <Routes>
+                <Route path="/" element={<Navigate to="/catalog" replace />} />
+
+                <Route path="/catalog" element={<Catalog />} />
+                <Route path="/about" element={<AboutTheCompany />} />
+                <Route path="/cart" element={<CartPage />} />
+                <Route path="/app" element={<AboutTheApp />} />
+
+                <Route path="/login" element={<LoginPage />} />
+                <Route path="/register" element={<RegisterPage />} />
+                <Route path="/product" element={<ProductPage />} />
+
+                <Route path="*" element={<Navigate to="/catalog" replace />} />
+            </Routes>
+        </BrowserRouter>
+    );
 }
 
 export default App;
