@@ -1,5 +1,5 @@
 import {useId, useState} from 'react';
-import {Link} from 'react-router-dom';
+import PageLayout from './components/PageLayout/PageLayout';
 
 type Audience = 'him' | 'her';
 type FilterCategory = 'all' | Audience;
@@ -57,114 +57,20 @@ const PRODUCTS: RingProduct[] = [
 export function Catalog() {
     const [activeFilter, setActiveFilter] = useState<FilterCategory>('all');
     const gradientPrefix = useId();
-    const logoGradientId = `${gradientPrefix}-logo`;
 
     const filteredProducts = PRODUCTS.filter(
         (product) => activeFilter === 'all' || product.categories.includes(activeFilter),
     );
 
     return (
-        /* Frame: White Parchment (#F1E3D3), gap: 64px, padding-bottom: 56px */
-        <div
-            className="min-h-screen w-full bg-[#F1E3D3] flex flex-col items-center pb-14 gap-16 font-['Manrope'] text-[#0E1054]">
-
-            {/* Header: background #99C1B9, height 296px */}
-            <header className="w-full min-h-74 bg-[#99C1B9] flex flex-col items-center">
-                {/* Container: width 1120px, padding 0 24px */}
-                <div className="w-full max-w-280 px-6 flex flex-col">
-
-                    {/* Nav: height 98px */}
-                    <nav aria-label="Основное меню"
-                         className="w-full min-h-24.5 flex flex-wrap items-center justify-between gap-4 py-4">
-                        {/* Link - Brand, на главную */}
-                        <Link to="/" className="flex items-center gap-2.5 h-12.5">
-                            {/* Component 1 (Логотип 50x50, border-radius 20px) */}
-                            <div className="w-12.5 h-12.5 rounded-[20px] flex items-center justify-center relative">
-                                <svg aria-hidden="true" width="50" height="50" viewBox="0 0 50 50" fill="none">
-                                    <defs>
-                                        <linearGradient id={logoGradientId} x1="0%" y1="0%" x2="100%" y2="100%">
-                                            <stop offset="0%" stopColor="#99C1B9"/>
-                                            <stop offset="50%" stopColor="#D88C99"/>
-                                            <stop offset="100%" stopColor="#F2D0AA"/>
-                                        </linearGradient>
-                                    </defs>
-                                    <circle
-                                        cx="25"
-                                        cy="25"
-                                        r="17"
-                                        stroke={`url(#${logoGradientId})`}
-                                        strokeWidth="4"
-                                    />
-                                    <path
-                                        d="M21 28L22.5 24.5L26 23L22.5 21.5L21 18L19.5 21.5L16 23L19.5 24.5L21 28Z"
-                                        fill="#F1E3D3"
-                                    />
-                                </svg>
-                            </div>
-                            <span className="font-['Unbounded'] font-semibold text-[32px] leading-10 text-[#F1E3D3]">
-                AURING
-              </span>
-                        </Link>
-
-                        {/* Навигационные ссылки (Manrope 24px, #F1E3D3) */}
-                        <ul className="flex flex-wrap items-center gap-9 font-['Manrope'] font-normal text-[24px] leading-6 text-[#F1E3D3]">
-                            <li>
-                                <Link to="/catalog" aria-current="page"
-                                      className="text-inherit! opacity-80 hover:opacity-100 transition-opacity py-1">
-                                    Каталог
-                                </Link>
-                            </li>
-                            <li>
-                                <Link to="/app"
-                                      className="text-inherit! opacity-80 hover:opacity-100 transition-opacity py-1">
-                                    Приложение
-                                </Link>
-                            </li>
-                            <li>
-                                <Link to="/blog" className="text-inherit! opacity-80 hover:opacity-100 transition-opacity py-1">Блог</Link>
-                            </li>
-                            <li>
-                                <Link to="/about" className="text-inherit! hover:opacity-80 transition-opacity py-1">
-                                    О компании
-                                </Link>
-                            </li>
-                        </ul>
-
-                        {/* Кнопки справа: gap 10px, height 42px */}
-                        <div className="flex items-center gap-2.5 h-10.5">
-
-                            <Link
-                                to="/login"
-                                className="box-border flex items-center justify-center px-5 py-2.5 h-10.5 border border-[#F1E3D3] rounded-[999px] font-['Manrope'] font-bold text-[15px] leading-5 text-[#F1E3D3]!"
-                            >
-                                Войти
-                            </Link>
-
-                            <Link
-                                to="/cart"
-                                className="flex items-center justify-center px-5 py-2.5 h-10.5 rounded-[999px] bg-linear-to-r from-[#D88C99] to-[#F2D0AA] font-['Manrope'] font-bold text-[15px] leading-5 text-white! hover:opacity-95 transition-opacity"
-                            >
-                                Корзина (1)
-                            </Link>
-                        </div>
-                    </nav>
-
-                    {/* Header Heading Container: padding 32px 0 64px, gap 14px */}
-                    <div className="flex flex-col items-start pt-8 pb-16 gap-3.5 w-full">
-                        <h1 className="font-['Unbounded'] font-medium text-[52px] leading-15 text-[#F1E3D3]">
-                            Каталог
-                        </h1>
-                        <p className="font-['Manrope'] font-normal text-[17px] leading-6.75 text-[#0E1054] max-w-140">
-                            Четыре цвета одной модели. Выберите отделку и размер.
-                        </p>
-                    </div>
-
-                </div>
-            </header>
-
-            {/* Main -> Section: width 1120px, padding 0 24px, gap 32px */}
-            <main className="w-full max-w-280 px-6 flex flex-col items-start gap-8">
-
+        <PageLayout
+            variant="catalog"
+            title="Каталог"
+            subtitle="Четыре цвета одной модели. Выберите отделку и размер."
+            cartCount={1}
+            footerLinks={null}
+        >
+            <div className="flex flex-col items-start gap-8">
                 {/* Group - Фильтр: gap 10px, height 42px */}
                 <div
                     role="group"
@@ -262,21 +168,8 @@ export function Catalog() {
                         );
                     })}
                 </div>
-
-            </main>
-
-            {/* Footer: width 1120px, padding 64.01px 24px 0px */}
-            <footer
-                className="w-full max-w-280 px-6 pt-16 flex flex-row flex-wrap items-center justify-between gap-4 font-['Manrope'] font-normal text-[14px] leading-5.5 text-[#5A5C86]">
-                <span>© 2026 AURING</span>
-                <div className="flex flex-wrap items-center gap-1.5">
-                    <span>Политика конфиденциальности</span>
-                    <span aria-hidden="true">·</span>
-                    <span>Условия возврата</span>
-                </div>
-            </footer>
-
-        </div>
+            </div>
+        </PageLayout>
     );
 }
 

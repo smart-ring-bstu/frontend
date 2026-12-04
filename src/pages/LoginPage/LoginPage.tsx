@@ -57,7 +57,7 @@ function LoginPage() {
   }
 
   return (
-    <PageLayout title="Вход" subtitle="Войдите в аккаунт, чтобы продолжить.">
+    <PageLayout variant="catalog" title="Вход" subtitle="Войдите в аккаунт, чтобы продолжить.">
       <AuthCard title="С возвращением" subtitle="Войдите, чтобы видеть заказы и данные кольца.">
         {user ? (
           <p className={styles.success}>
@@ -105,7 +105,7 @@ function LoginPage() {
                 </p>
               )}
 
-              <Button type="submit" isLoading={isLoading} loadingText="Входим…">
+              <Button type="submit" className="font-bold!" isLoading={isLoading} loadingText="Входим…">
                 Войти
               </Button>
             </form>

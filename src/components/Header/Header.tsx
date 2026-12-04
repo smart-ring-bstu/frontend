@@ -1,7 +1,7 @@
 
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
-import Logo from '../Logo/Logo'
+import { Link, NavLink } from 'react-router-dom'
+import Logo, { CatalogLogo } from '../Logo/Logo'
 import styles from './Header.module.css'
 
 const NAV_LINKS = [
@@ -13,41 +13,68 @@ const NAV_LINKS = [
 
 interface HeaderProps {
   cartCount?: number
+  variant?: 'default' | 'catalog'
 }
 
-function Header({ cartCount = 0 }: HeaderProps) {
+function Header({ cartCount = 0, variant = 'default' }: HeaderProps) {
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const closeMenu = () => setIsMenuOpen(false)
+  const isCatalog = variant === 'catalog'
+  const catalogPill = 'flex h-10.5 items-center justify-center whitespace-nowrap rounded-full px-5 py-2.5 text-[15px] leading-5 font-bold'
 
   return (
       <div className={styles.header}>
-        <div className={`container ${styles.bar}`}>
+        <div className={isCatalog
+          ? 'mx-auto flex min-h-24.5 w-full max-w-280 flex-wrap items-center justify-between gap-4 px-6 py-4 lg:grid lg:grid-cols-[1fr_auto_1fr]'
+          : `container ${styles.bar}`}
+        >
           <Link
               to="/catalog"
-              className={styles.brand}
+              className={isCatalog
+                ? "flex h-12.5 items-center gap-2.5 justify-self-start font-['Unbounded'] text-[32px] leading-10 font-semibold text-[#F1E3D3]!"
+                : styles.brand}
               aria-label="AURING — на главную"
           >
-            <Logo />
+            {isCatalog ? <CatalogLogo /> : <Logo />}
             <span>AURING</span>
           </Link>
 
-          <nav className={styles.nav} aria-label="Основное меню">
+          <nav
+            className={isCatalog
+              ? 'hidden items-center gap-5 whitespace-nowrap text-[24px] leading-6 text-[#F1E3D3] lg:flex min-[1100px]:gap-9'
+              : styles.nav}
+            aria-label="Основное меню"
+          >
             {NAV_LINKS.map((link) => (
-                <Link key={link.to} to={link.to}>
+                <NavLink
+                  key={link.to}
+                  to={link.to}
+                  end
+                  className={isCatalog
+                    ? 'py-1 text-inherit! opacity-80 transition-opacity last:opacity-100 hover:opacity-100 last:hover:opacity-80'
+                    : undefined}
+                >
                   {link.label}
-                </Link>
+                </NavLink>
             ))}
           </nav>
 
-          <div className={styles.actions}>
+          <div className={isCatalog ? 'ml-auto flex items-center gap-2.5 justify-self-end' : styles.actions}>
             <Link
                 to="/login"
-                className={`${styles.pill} ${styles.pillOutline} ${styles.loginButton}`}
+                className={isCatalog
+                  ? `${catalogPill} ${styles.loginButton} border border-[#F1E3D3] text-[#F1E3D3]!`
+                  : `${styles.pill} ${styles.pillOutline} ${styles.loginButton}`}
             >
               Войти
             </Link>
 
-            <Link to="/cart" className={`${styles.pill} ${styles.pillAccent}`}>
+            <Link
+              to="/cart"
+              className={isCatalog
+                ? `${catalogPill} bg-linear-to-r from-(--color-can-can) to-(--color-peach) text-white! transition-opacity hover:opacity-95`
+                : `${styles.pill} ${styles.pillAccent}`}
+            >
               Корзина{cartCount > 0 && ` (${cartCount})`}
             </Link>
 
@@ -73,9 +100,9 @@ function Header({ cartCount = 0 }: HeaderProps) {
                 aria-label="Меню"
             >
               {NAV_LINKS.map((link) => (
-                  <Link key={link.to} to={link.to} onClick={closeMenu}>
+                  <NavLink key={link.to} to={link.to} end onClick={closeMenu}>
                     {link.label}
-                  </Link>
+                  </NavLink>
               ))}
 
               <Link

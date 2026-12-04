@@ -65,7 +65,7 @@ function RegisterPage() {
   }
 
   return (
-    <PageLayout title="Регистрация" subtitle="Создайте аккаунт за минуту.">
+    <PageLayout variant="catalog" longTitle title="Регистрация" subtitle="Создайте аккаунт за минуту.">
       <AuthCard
         title="Создайте аккаунт"
         subtitle="Сохраните адрес, следите за заказом и управляйте кольцом."
@@ -152,7 +152,7 @@ function RegisterPage() {
                 </p>
               )}
 
-              <Button type="submit" isLoading={isLoading} loadingText="Создаём…">
+              <Button type="submit" className="font-bold!" isLoading={isLoading} loadingText="Создаём…">
                 Создать аккаунт
               </Button>
             </form>

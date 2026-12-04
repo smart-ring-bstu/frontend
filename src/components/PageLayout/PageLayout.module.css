@@ -1,3 +1,7 @@
+:global(html):has(.catalogPage) {
+  scrollbar-gutter: stable;
+}
+
 /* Подвал всегда прижат к низу экрана, даже если контента мало */
 .page {
   display: flex;

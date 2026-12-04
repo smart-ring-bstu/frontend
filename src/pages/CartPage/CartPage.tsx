@@ -2,7 +2,8 @@
 import { Link } from "react-router-dom";
 import { useState, type FormEvent } from "react";
 
-import logo from "../../assets/logo.jpg";
+import Button from "../../components/Button/Button";
+import PageLayout from "../../components/PageLayout/PageLayout";
 import paymentCardImage from "../../assets/payment-card.png";
 import paymentSbpImage from "../../assets/payment-sbp.png";
 
@@ -49,352 +50,288 @@ function CartPage() {
   };
 
   return (
-    <div className="cart-page">
+    <PageLayout
+      variant="catalog"
+      longTitle
+      title="Корзина"
+      subtitle="Проверьте заказ и укажите адрес доставки."
+      cartCount={quantity}
+      footerLinks={{ privacy: "/privacy", returns: "/returns" }}
+    >
+      <div className="cart-layout">
 
-      {/* Шапка */}
+        {/* Левая колонка */}
 
-      <header className="cart-header">
-        <div className="cart-container">
+        <div className="cart-left-column">
 
-          <nav className="cart-navigation">
+          {/* Карточка товара */}
 
-            <Link to="/" className="cart-logo">
-              <img src={logo} alt="AURING" className="cart-logo-image" />
-              <span>AURING</span>
-            </Link>
+          <section className="cart-product">
 
-            <div className="cart-navigation-links">
-              <Link to="/catalog">Каталог</Link>
-              <Link to="/app">Приложение</Link>
-              <Link to="/blog">Блог</Link>
-              <Link to="/about">О компании</Link>
+            <div className="cart-product-image">
+              <div className="cart-ring">
+                <div className="cart-ring-inner" />
+              </div>
             </div>
 
-            <div className="cart-navigation-actions">
-              <Link to="/login" className="cart-login-button">
-                Войти
-              </Link>
+            <div className="cart-product-information">
 
-              <Link to="/cart" className="cart-header-button">
-                Корзина ({quantity})
-              </Link>
+              <div className="cart-product-description">
+                <h2>
+                  Кольцо, Фирменный
+                  <br />
+                  градиент, Без гравировки
+                </h2>
+
+                <p>Размер 8</p>
+
+                <div className="cart-quantity">
+
+                  <button
+                    type="button"
+                    onClick={handleDecrease}
+                    aria-label="Уменьшить количество"
+                  >
+                    −
+                  </button>
+
+                  <span>{quantity}</span>
+
+                  <button
+                    type="button"
+                    onClick={handleIncrease}
+                    aria-label="Увеличить количество"
+                  >
+                    +
+                  </button>
+
+                </div>
+              </div>
+
+              <div className="cart-product-price">
+                {formatPrice(productPrice * quantity)}
+              </div>
+
             </div>
 
-          </nav>
+          </section>
 
-          <div className="cart-header-title">
-            <h1>Корзина</h1>
-            <p>Проверьте заказ и укажите адрес доставки.</p>
-          </div>
+          {/* Форма заказа */}
 
-        </div>
-      </header>
+          <form className="cart-form" onSubmit={handleSubmit}>
 
-      {/* Основная часть */}
+            {/* Доставка */}
 
-      <main className="cart-main">
-        <div className="cart-container">
+            <section className="cart-form-section">
 
-          <div className="cart-layout">
+              <h3 className="cart-section-title">Доставка</h3>
 
-            {/* Левая колонка */}
+              <div className="delivery-fields">
 
-            <div className="cart-left-column">
+                <input
+                  type="text"
+                  placeholder="Город"
+                  value={city}
+                  onChange={(event) => setCity(event.target.value)}
+                  required
+                />
 
-              {/* Карточка товара */}
+                <input
+                  type="text"
+                  placeholder="Улица"
+                  value={street}
+                  onChange={(event) => setStreet(event.target.value)}
+                  required
+                />
 
-              <section className="cart-product">
+                <input
+                  type="text"
+                  placeholder="Подъезд"
+                  value={entrance}
+                  onChange={(event) => setEntrance(event.target.value)}
+                />
 
-                <div className="cart-product-image">
-                  <div className="cart-ring">
-                    <div className="cart-ring-inner" />
-                  </div>
-                </div>
+                <input
+                  type="text"
+                  placeholder="Квартира/Дом"
+                  value={apartment}
+                  onChange={(event) => setApartment(event.target.value)}
+                  required
+                />
 
-                <div className="cart-product-information">
+                <input
+                  type="text"
+                  placeholder="Офис"
+                  value={office}
+                  onChange={(event) => setOffice(event.target.value)}
+                />
 
-                  <div className="cart-product-description">
-                    <h2>
-                      Кольцо, Фирменный
-                      <br />
-                      градиент, Без гравировки
-                    </h2>
+              </div>
 
-                    <p>Размер 8</p>
+            </section>
 
-                    <div className="cart-quantity">
+            {/* Контакты */}
 
-                      <button
-                        type="button"
-                        onClick={handleDecrease}
-                        aria-label="Уменьшить количество"
-                      >
-                        −
-                      </button>
+            <section className="cart-form-section">
 
-                      <span>{quantity}</span>
+              <h3 className="cart-section-title">Контакты</h3>
 
-                      <button
-                        type="button"
-                        onClick={handleIncrease}
-                        aria-label="Увеличить количество"
-                      >
-                        +
-                      </button>
+              <div className="contact-fields">
 
-                    </div>
-                  </div>
+                <input
+                  type="text"
+                  placeholder="ФИО"
+                  value={name}
+                  onChange={(event) => setName(event.target.value)}
+                  required
+                />
 
-                  <div className="cart-product-price">
-                    {formatPrice(productPrice * quantity)}
-                  </div>
+                <input
+                  type="tel"
+                  placeholder="Номер телефона"
+                  value={phone}
+                  onChange={(event) => setPhone(event.target.value)}
+                  required
+                />
 
-                </div>
+                <input
+                  type="email"
+                  placeholder="Электронная почта"
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                  required
+                />
 
-              </section>
+              </div>
 
-              {/* Форма заказа */}
+            </section>
 
-              <form className="cart-form" onSubmit={handleSubmit}>
+            {/* Способ оплаты */}
 
-                {/* Доставка */}
+            <section className="cart-form-section payment-section">
 
-                <section className="cart-form-section">
-
-                  <h3 className="cart-section-title">Доставка</h3>
-
-                  <div className="delivery-fields">
-
-                    <input
-                      type="text"
-                      placeholder="Город"
-                      value={city}
-                      onChange={(event) => setCity(event.target.value)}
-                      required
-                    />
-
-                    <input
-                      type="text"
-                      placeholder="Улица"
-                      value={street}
-                      onChange={(event) => setStreet(event.target.value)}
-                      required
-                    />
-
-                    <input
-                      type="text"
-                      placeholder="Подъезд"
-                      value={entrance}
-                      onChange={(event) => setEntrance(event.target.value)}
-                    />
-
-                    <input
-                      type="text"
-                      placeholder="Квартира/Дом"
-                      value={apartment}
-                      onChange={(event) => setApartment(event.target.value)}
-                      required
-                    />
-
-                    <input
-                      type="text"
-                      placeholder="Офис"
-                      value={office}
-                      onChange={(event) => setOffice(event.target.value)}
-                    />
-
-                  </div>
-
-                </section>
-
-                {/* Контакты */}
-
-                <section className="cart-form-section">
-
-                  <h3 className="cart-section-title">Контакты</h3>
-
-                  <div className="contact-fields">
-
-                    <input
-                      type="text"
-                      placeholder="ФИО"
-                      value={name}
-                      onChange={(event) => setName(event.target.value)}
-                      required
-                    />
-
-                    <input
-                      type="tel"
-                      placeholder="Номер телефона"
-                      value={phone}
-                      onChange={(event) => setPhone(event.target.value)}
-                      required
-                    />
-
-                    <input
-                      type="email"
-                      placeholder="Электронная почта"
-                      value={email}
-                      onChange={(event) => setEmail(event.target.value)}
-                      required
-                    />
-
-                  </div>
-
-                </section>
-
-                {/* Способ оплаты */}
-
-                <section className="cart-form-section payment-section">
-
-                  <div className="payment-methods">
-
-                    <button
-                      type="button"
-                      className={`payment-method ${
-                        paymentMethod === "card" ? "selected" : ""
-                      }`}
-                      onClick={() => setPaymentMethod("card")}
-                    >
-                      <img
-                        src={paymentCardImage}
-                        alt=""
-                      />
-                      <span>Добавить карту</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      className={`payment-method ${
-                        paymentMethod === "sbp" ? "selected" : ""
-                      }`}
-                      onClick={() => setPaymentMethod("sbp")}
-                    >
-                      <img
-                        src={paymentSbpImage}
-                        alt=""
-                      />
-                      <span>Через СБП</span>
-                    </button>
-
-                  </div>
-
-                  <div className="bank-selection">
-
-                    <label htmlFor="cart-bank">
-                      Каким банком будете оплачивать?
-                    </label>
-
-                    <div className="bank-select-wrapper">
-
-                      <select
-                        id="cart-bank"
-                        value={bank}
-                        onChange={(event) => setBank(event.target.value)}
-                      >
-                        <option value="Альфа">Альфа</option>
-                        <option value="Сбербанк">Сбербанк</option>
-                        <option value="Т-Банк">Т-Банк</option>
-                        <option value="ВТБ">ВТБ</option>
-                        <option value="Газпромбанк">Газпромбанк</option>
-                        <option value="Другой банк">Другой банк</option>
-                      </select>
-
-                      <span className="bank-select-arrow">▼</span>
-
-                    </div>
-
-                  </div>
-
-                </section>
-
-                <p className="cart-login-hint">
-                  Уже есть аккаунт?{" "}
-                  <Link to="/login">Войти</Link>
-                </p>
-
-                {isOrdered && (
-                  <p className="cart-success-message" role="status">
-                    Заказ подготовлен. Данные успешно заполнены.
-                  </p>
-                )}
-
-                {/* Кнопка для мобильной версии */}
+              <div className="payment-methods">
 
                 <button
-                  type="submit"
-                  className="mobile-submit-button"
+                  type="button"
+                  className={`payment-method ${
+                    paymentMethod === "card" ? "selected" : ""
+                  }`}
+                  onClick={() => setPaymentMethod("card")}
                 >
-                  Оплатить заказ
+                  <img
+                    src={paymentCardImage}
+                    alt=""
+                  />
+                  <span>Добавить карту</span>
                 </button>
 
-              </form>
+                <button
+                  type="button"
+                  className={`payment-method ${
+                    paymentMethod === "sbp" ? "selected" : ""
+                  }`}
+                  onClick={() => setPaymentMethod("sbp")}
+                >
+                  <img
+                    src={paymentSbpImage}
+                    alt=""
+                  />
+                  <span>Через СБП</span>
+                </button>
 
-            </div>
-
-            {/* Правая колонка — итог заказа */}
-
-            <aside className="cart-summary">
-
-              <div className="summary-row">
-                <span>Кольцо</span>
-                <span>{formatPrice(productPrice * quantity)}</span>
               </div>
 
-              <div className="summary-row">
-                <span>Доставка</span>
-                <span>Бесплатно</span>
+              <div className="bank-selection">
+
+                <label htmlFor="cart-bank">
+                  Каким банком будете оплачивать?
+                </label>
+
+                <div className="bank-select-wrapper">
+
+                  <select
+                    id="cart-bank"
+                    value={bank}
+                    onChange={(event) => setBank(event.target.value)}
+                  >
+                    <option value="Альфа">Альфа</option>
+                    <option value="Сбербанк">Сбербанк</option>
+                    <option value="Т-Банк">Т-Банк</option>
+                    <option value="ВТБ">ВТБ</option>
+                    <option value="Газпромбанк">Газпромбанк</option>
+                    <option value="Другой банк">Другой банк</option>
+                  </select>
+
+                  <span className="bank-select-arrow">▼</span>
+
+                </div>
+
               </div>
 
-              <div className="summary-divider" />
+            </section>
 
-              <div className="summary-total">
-                <span>Итого</span>
-                <span>{formatPrice(totalPrice)}</span>
-              </div>
+            <p className="cart-login-hint">
+              Уже есть аккаунт?{" "}
+              <Link to="/login">Войти</Link>
+            </p>
 
-              <button
-                type="button"
-                className="summary-submit-button"
-                onClick={() => {
-                  document
-                    .querySelector<HTMLFormElement>(".cart-form")
-                    ?.requestSubmit();
-                }}
-              >
-                Оплатить заказ
-              </button>
+            {isOrdered && (
+              <p className="cart-success-message" role="status">
+                Заказ подготовлен. Данные успешно заполнены.
+              </p>
+            )}
 
-            </aside>
+            {/* Кнопка для мобильной версии */}
 
-          </div>
+            <Button
+              type="submit"
+              className="mobile-submit-button font-bold!"
+            >
+              Оплатить заказ
+            </Button>
+
+          </form>
 
         </div>
-      </main>
 
-      {/* Подвал */}
+        {/* Правая колонка — итог заказа */}
 
-      <footer className="cart-footer">
-        <div className="cart-container cart-footer-content">
+        <aside className="cart-summary">
 
-          <p>© 2026 AURING</p>
-
-          <div className="cart-footer-links">
-            <Link to="/privacy">
-              Политика конфиденциальности
-            </Link>
-
-            <span>·</span>
-
-            <Link to="/returns">
-              Условия возврата
-            </Link>
+          <div className="summary-row">
+            <span>Кольцо</span>
+            <span>{formatPrice(productPrice * quantity)}</span>
           </div>
 
-        </div>
-      </footer>
+          <div className="summary-row">
+            <span>Доставка</span>
+            <span>Бесплатно</span>
+          </div>
 
-    </div>
+          <div className="summary-divider" />
+
+          <div className="summary-total">
+            <span>Итого</span>
+            <span>{formatPrice(totalPrice)}</span>
+          </div>
+
+          <Button
+            type="button"
+            className="summary-submit-button font-bold!"
+            onClick={() => {
+              document
+                .querySelector<HTMLFormElement>(".cart-form")
+                ?.requestSubmit();
+            }}
+          >
+            Оплатить заказ
+          </Button>
+
+        </aside>
+
+      </div>
+    </PageLayout>
   );
 }
 
