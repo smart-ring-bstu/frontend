@@ -121,7 +121,7 @@ export function Catalog() {
                                 </Link>
                             </li>
                             <li>
-                                <span aria-disabled="true" className="opacity-80">Блог</span>
+                                <Link to="/blog" className="text-inherit! opacity-80 hover:opacity-100 transition-opacity py-1">Блог</Link>
                             </li>
                             <li>
                                 <Link to="/about" className="text-inherit! hover:opacity-80 transition-opacity py-1">

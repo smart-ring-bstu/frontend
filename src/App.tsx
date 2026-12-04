@@ -9,6 +9,7 @@ import AboutTheApp from './pages/AboutTheApp/AboutTheApp';
 import LoginPage from './pages/LoginPage/LoginPage';
 import RegisterPage from './pages/RegisterPage/RegisterPage';
 import ProductPage from './pages/ProductPage/ProductPage';
+import BlogPage from './pages/BlogPage/BlogPage';
 
 function App() {
     return (
@@ -20,6 +21,7 @@ function App() {
                 <Route path="/about" element={<AboutTheCompany />} />
                 <Route path="/cart" element={<CartPage />} />
                 <Route path="/app" element={<AboutTheApp />} />
+                <Route path="/blog" element={<BlogPage />} />
 
                 <Route path="/login" element={<LoginPage />} />
                 <Route path="/register" element={<RegisterPage />} />
