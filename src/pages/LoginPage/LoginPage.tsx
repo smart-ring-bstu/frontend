@@ -2,7 +2,8 @@ import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { login } from '../../api/auth'
 import { getErrorMessage } from '../../api/errors'
-import type { User } from '../../api/types'
+//import type { User } from '../../api/types'
+import { useAuth } from '../../hooks/useAuth'
 import { isValidEmail } from '../../utils/validation'
 import PageLayout from '../../components/PageLayout/PageLayout'
 import AuthCard from '../../components/AuthCard/AuthCard'
@@ -10,6 +11,8 @@ import TextField from '../../components/TextField/TextField'
 import Button from '../../components/Button/Button'
 import styles from '../authForm.module.css'
 import { Link } from 'react-router-dom'
+
+import SignedInAccount from '../../components/AuthCard/SignedInAccount'
 
 type Field = 'email' | 'password'
 // Partial<Record<...>> = объект, где у каждого поля МОЖЕТ быть текст ошибки
@@ -21,7 +24,8 @@ function LoginPage() {
   const [errors, setErrors] = useState<FieldErrors>({})
   const [formError, setFormError] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
-  const [user, setUser] = useState<User | null>(null)
+  // const [user, setUser] = useState<User | null>(null)
+  const { user, setUser, isChecking, sessionError } = useAuth()
 
   function validate(): FieldErrors {
     const result: FieldErrors = {}
@@ -47,7 +51,7 @@ function LoginPage() {
     setIsLoading(true)
     try {
       const response = await login({ email: email.trim(), password })
-      // TODO: сохранить токен и перейти в ЛК (когда решим JWT/cookie и появится ЛК)
+      setPassword('')
       setUser(response.user)
     } catch (error) {
       setFormError(getErrorMessage(error))
@@ -55,16 +59,19 @@ function LoginPage() {
       setIsLoading(false)
     }
   }
-
+  if (user && !isChecking) return <SignedInAccount user={user} />
   return (
     <PageLayout variant="catalog" title="Вход" subtitle="Войдите в аккаунт, чтобы продолжить.">
       <AuthCard title="С возвращением" subtitle="Войдите, чтобы видеть заказы и данные кольца.">
-        {user ? (
-          <p className={styles.success}>
-            Вы вошли как <b>{user.name}</b>. Личный кабинет появится позже.
-          </p>
+        {isChecking ? (
+          <p role="status">Проверяем сессию…</p>
         ) : (
           <>
+            {sessionError && (
+              <p className={styles.formError} role="alert">
+                {sessionError}
+              </p>
+            )}
             <form className={styles.form} onSubmit={handleSubmit} noValidate>
               <TextField
                 label="Электронная почта"
@@ -95,10 +102,7 @@ function LoginPage() {
               />
 
               {/* TODO: страницы восстановления пароля пока нет */}
-                <span className={styles.forgot}>
-  Забыли пароль?
-</span>
-
+                <span className={styles.forgot}>Забыли пароль?</span>
               {formError && (
                 <p className={styles.formError} role="alert">
                   {formError}

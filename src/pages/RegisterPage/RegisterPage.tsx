@@ -2,14 +2,17 @@ import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { register } from '../../api/auth'
 import { getErrorMessage } from '../../api/errors'
-import type { User } from '../../api/types'
-import { isValidEmail, MIN_PASSWORD_LENGTH } from '../../utils/validation'
+// import type { User } from '../../api/types'
+import { useAuth } from '../../hooks/useAuth'
+import { isValidEmail, MIN_PASSWORD_LENGTH, MAX_PASSWORD_LENGTH } from '../../utils/validation'
 import PageLayout from '../../components/PageLayout/PageLayout'
 import AuthCard from '../../components/AuthCard/AuthCard'
 import TextField from '../../components/TextField/TextField'
 import Button from '../../components/Button/Button'
 import styles from '../authForm.module.css'
 import { Link } from 'react-router-dom'
+import SignedInAccount from '../../components/AuthCard/SignedInAccount'
+
 type Field = 'name' | 'email' | 'password' | 'passwordRepeat' | 'agree'
 type FieldErrors = Partial<Record<Field, string>>
 
@@ -23,7 +26,8 @@ function RegisterPage() {
   const [errors, setErrors] = useState<FieldErrors>({})
   const [formError, setFormError] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
-  const [user, setUser] = useState<User | null>(null)
+ // const [user, setUser] = useState<User | null>(null)
+  const { user, setUser, isChecking, sessionError } = useAuth()
 
   function validate(): FieldErrors {
     const result: FieldErrors = {}
@@ -34,6 +38,8 @@ function RegisterPage() {
 
     if (password.length < MIN_PASSWORD_LENGTH) {
       result.password = `Пароль — не короче ${MIN_PASSWORD_LENGTH} символов`
+    } else if (password.length > MAX_PASSWORD_LENGTH) {
+      result.password = `Пароль — не длиннее ${MAX_PASSWORD_LENGTH} символов`
     }
     if (passwordRepeat !== password) result.passwordRepeat = 'Пароли не совпадают'
     if (!agree) result.agree = 'Нужно согласие с условиями'
@@ -55,7 +61,8 @@ function RegisterPage() {
     setIsLoading(true)
     try {
       const response = await register({ name: name.trim(), email: email.trim(), password })
-      // TODO: сохранить токен и перейти в ЛК
+      setPassword('')
+      setPasswordRepeat('')
       setUser(response.user)
     } catch (error) {
       setFormError(getErrorMessage(error))
@@ -63,19 +70,22 @@ function RegisterPage() {
       setIsLoading(false)
     }
   }
-
+  if (user && !isChecking) return <SignedInAccount user={user} />
   return (
     <PageLayout variant="catalog" longTitle title="Регистрация" subtitle="Создайте аккаунт за минуту.">
       <AuthCard
         title="Создайте аккаунт"
         subtitle="Сохраните адрес, следите за заказом и управляйте кольцом."
       >
-        {user ? (
-          <p className={styles.success}>
-            Аккаунт создан, <b>{user.name}</b>! Теперь можно <Link to="/login">войти</Link>.
-          </p>
+        {isChecking ? (
+          <p role="status">Проверяем сессию…</p>
         ) : (
           <>
+            {sessionError && (
+              <p className={styles.formError} role="alert">
+                {sessionError}
+              </p>
+            )}
             <form className={styles.form} onSubmit={handleSubmit} noValidate>
               <TextField
                 label="Имя"

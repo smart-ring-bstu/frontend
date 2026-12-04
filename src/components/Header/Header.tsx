@@ -1,8 +1,8 @@
-
 import { useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import Logo, { CatalogLogo } from '../Logo/Logo'
 import styles from './Header.module.css'
+import { useAuth } from '../../hooks/useAuth'
 
 const NAV_LINKS = [
   { label: 'Каталог', to: '/catalog' },
@@ -17,6 +17,7 @@ interface HeaderProps {
 }
 
 function Header({ cartCount = 0, variant = 'default' }: HeaderProps) {
+  const { user } = useAuth()
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const closeMenu = () => setIsMenuOpen(false)
   const isCatalog = variant === 'catalog'
@@ -66,7 +67,7 @@ function Header({ cartCount = 0, variant = 'default' }: HeaderProps) {
                   ? `${catalogPill} ${styles.loginButton} border border-[#F1E3D3] text-[#F1E3D3]!`
                   : `${styles.pill} ${styles.pillOutline} ${styles.loginButton}`}
             >
-              Войти
+              {user ? 'Аккаунт' : 'Войти'}
             </Link>
 
             <Link
@@ -110,7 +111,7 @@ function Header({ cartCount = 0, variant = 'default' }: HeaderProps) {
                   className={styles.mobileLogin}
                   onClick={closeMenu}
               >
-                Войти
+                {user ? 'Аккаунт' : 'Войти'}
               </Link>
             </nav>
         )}

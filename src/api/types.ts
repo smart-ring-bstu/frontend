@@ -23,7 +23,7 @@ export interface RegisterRequest {
 
 /** Ответ сервера при успешном входе или регистрации */
 export interface AuthResponse {
-  token: string // JWT или cookie — открытый вопрос к бэку
+  /** token: string */
   user: User
 }
 

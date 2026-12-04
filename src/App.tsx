@@ -1,4 +1,4 @@
-
+import AuthProvider from './components/AuthProvider'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 
 import { Catalog } from './Catalog';
@@ -14,21 +14,23 @@ import BlogPage from './pages/BlogPage/BlogPage';
 function App() {
     return (
         <BrowserRouter>
-            <Routes>
-                <Route path="/" element={<Navigate to="/catalog" replace />} />
+            <AuthProvider>
+                <Routes>
+                    <Route path="/" element={<Navigate to="/catalog" replace />} />
 
-                <Route path="/catalog" element={<Catalog />} />
-                <Route path="/about" element={<AboutTheCompany />} />
-                <Route path="/cart" element={<CartPage />} />
-                <Route path="/app" element={<AboutTheApp />} />
-                <Route path="/blog" element={<BlogPage />} />
+                    <Route path="/catalog" element={<Catalog />} />
+                    <Route path="/about" element={<AboutTheCompany />} />
+                    <Route path="/cart" element={<CartPage />} />
+                    <Route path="/app" element={<AboutTheApp />} />
+                    <Route path="/blog" element={<BlogPage />} />
 
-                <Route path="/login" element={<LoginPage />} />
-                <Route path="/register" element={<RegisterPage />} />
-                <Route path="/product" element={<ProductPage />} />
+                    <Route path="/login" element={<LoginPage />} />
+                    <Route path="/register" element={<RegisterPage />} />
+                    <Route path="/product" element={<ProductPage />} />
 
-                <Route path="*" element={<Navigate to="/catalog" replace />} />
-            </Routes>
+                    <Route path="*" element={<Navigate to="/catalog" replace />} />
+                </Routes>
+            </AuthProvider>
         </BrowserRouter>
     );
 }
