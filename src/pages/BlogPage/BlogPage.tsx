@@ -30,7 +30,7 @@ const articles = [
 
 function BlogPage() {
   return (
-    <PageLayout title="Блог" subtitle="Как работает кольцо и как им пользоваться.">
+    <PageLayout variant="catalog" title="Блог" subtitle="Как работает кольцо и как им пользоваться.">
       <section className={styles.articles} aria-label="Статьи AURING">
         {articles.map((article) => (
           <article className={styles.card} key={article.id}>

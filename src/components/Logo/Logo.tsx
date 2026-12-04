@@ -1,3 +1,5 @@
+import { useId } from 'react'
+
 /*
   ВРЕМЕННЫЙ логотип, нарисованный вручную «по мотивам».
   TODO: экспортировать настоящий логотип из Figma в SVG
@@ -32,3 +34,24 @@ function Logo() {
 }
 
 export default Logo
+
+export function CatalogLogo() {
+  const gradientId = useId()
+
+  return (
+    <svg aria-hidden="true" width="50" height="50" viewBox="0 0 50 50" fill="none">
+      <defs>
+        <linearGradient id={gradientId} x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="#99C1B9" />
+          <stop offset="50%" stopColor="#D88C99" />
+          <stop offset="100%" stopColor="#F2D0AA" />
+        </linearGradient>
+      </defs>
+      <circle cx="25" cy="25" r="17" stroke={`url(#${gradientId})`} strokeWidth="4" />
+      <path
+        d="M21 28L22.5 24.5L26 23L22.5 21.5L21 18L19.5 21.5L16 23L19.5 24.5L21 28Z"
+        fill="#F1E3D3"
+      />
+    </svg>
+  )
+}

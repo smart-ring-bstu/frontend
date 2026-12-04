@@ -1,6 +1,10 @@
 import PageLayout from '../../components/PageLayout/PageLayout'
 import './AboutTheApp.css'
 
+const storeButtonClass =
+  'inline-flex min-h-11.5 items-center justify-center rounded-full border px-4.5 py-2.5 text-[14px]! font-bold! ' +
+  'disabled:cursor-not-allowed min-[600px]:min-h-13 min-[600px]:px-7 min-[600px]:py-3 min-[600px]:text-[16px]!'
+
 const instructions = [
   {
     title: 'Скачайте приложение',
@@ -18,7 +22,7 @@ const instructions = [
 
 function AboutTheApp() {
   return (
-    <PageLayout title="Приложение" subtitle="Пульс, заряд и настройки кольца в телефоне.">
+    <PageLayout variant="catalog" longTitle title="Приложение" subtitle="Пульс, заряд и настройки кольца в телефоне.">
       <section className="app-content" aria-labelledby="app-title">
         <div className="app-information">
           <h2 id="app-title">AURING</h2>
@@ -28,10 +32,18 @@ function AboutTheApp() {
 
           {/* TODO: заменить кнопки ссылками после публикации приложения. */}
           <div className="app-store-buttons" aria-describedby="app-store-note">
-            <button type="button" className="app-store-button app-store-primary" disabled>
+            <button
+              type="button"
+              className={`${storeButtonClass} border-transparent bg-linear-to-r from-(--color-can-can) to-(--color-peach) text-white`}
+              disabled
+            >
               App Store
             </button>
-            <button type="button" className="app-store-button app-store-secondary" disabled>
+            <button
+              type="button"
+              className={`${storeButtonClass} border-(--text-main) bg-transparent text-(--text-main)`}
+              disabled
+            >
               Google Play
             </button>
           </div>

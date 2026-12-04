@@ -13,12 +13,13 @@ function Button({
   loadingText = 'Подождите…',
   fullWidth = true,
   disabled,
+  className,
   children,
   ...props
 }: ButtonProps) {
-  const className = fullWidth ? styles.button : `${styles.button} ${styles.auto}`
+  const buttonClass = [styles.button, !fullWidth && styles.auto, className].filter(Boolean).join(' ')
   return (
-    <button className={className} disabled={disabled || isLoading} {...props}>
+    <button className={buttonClass} disabled={disabled || isLoading} {...props}>
       {isLoading ? loadingText : children}
     </button>
   )
