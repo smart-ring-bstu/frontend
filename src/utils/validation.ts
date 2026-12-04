@@ -3,4 +3,5 @@ export function isValidEmail(email: string): boolean {
   return /^\S+@\S+\.\S+$/.test(email.trim())
 }
 
-export const MIN_PASSWORD_LENGTH = 8 // из макета: «Не короче 8 символов»
+export const MIN_PASSWORD_LENGTH = 15
+export const MAX_PASSWORD_LENGTH = 128
