@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
-import Logo from '../Logo/Logo'
+import Logo, { CatalogLogo } from '../Logo/Logo'
 import styles from './Header.module.css'
 import { useAuth } from '../../hooks/useAuth'
 
@@ -36,7 +36,7 @@ function Header({ cartCount = 0, variant = 'default' }: HeaderProps) {
                 : styles.brand}
               aria-label="AURING — на главную"
           >
-            <Logo size={isCatalog ? 50 : 28} />
+            {isCatalog ? <CatalogLogo /> : <Logo />}
             <span>AURING</span>
           </Link>
 

@@ -1,7 +1,5 @@
 # AURING — Frontend
 
-<img src="public/auring-logo.jpg" alt="Логотип AURING" width="104">
-
 Фронтенд проекта AURING (учебный проект БГТУ).
 
 **Стек:** React, TypeScript, Vite, Node.js 22, Docker (nginx).
