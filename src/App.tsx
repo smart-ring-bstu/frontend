@@ -1,6 +1,8 @@
 import AuthProvider from './components/AuthProvider'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 
+import HomePage from './HomePage';
+
 import { Catalog } from './Catalog';
 import AboutTheCompany from './AboutTheCompany';
 import CartPage from './pages/CartPage/CartPage';
@@ -16,7 +18,7 @@ function App() {
         <BrowserRouter>
             <AuthProvider>
                 <Routes>
-                    <Route path="/" element={<Navigate to="/catalog" replace />} />
+                    <Route path="/" element={<HomePage />} />
 
                     <Route path="/catalog" element={<Catalog />} />
                     <Route path="/about" element={<AboutTheCompany />} />
@@ -28,7 +30,7 @@ function App() {
                     <Route path="/register" element={<RegisterPage />} />
                     <Route path="/product" element={<ProductPage />} />
 
-                    <Route path="*" element={<Navigate to="/catalog" replace />} />
+                    <Route path="*" element={<Navigate to="/" replace />} />
                 </Routes>
             </AuthProvider>
         </BrowserRouter>
