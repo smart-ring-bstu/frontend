@@ -14,10 +14,12 @@ const NAV_LINKS = [
 interface HeaderProps {
   cartCount?: number
   variant?: 'default' | 'catalog'
+  brandTo?: string
 }
 
-function Header({ cartCount = 0, variant = 'default' }: HeaderProps) {
+function Header({ cartCount = 0, variant = 'default', brandTo = '/' }: HeaderProps) {
   const { user } = useAuth()
+  const accountLabel = user ? 'Аккаунт' : 'Войти'
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const closeMenu = () => setIsMenuOpen(false)
   const isCatalog = variant === 'catalog'
@@ -30,7 +32,7 @@ function Header({ cartCount = 0, variant = 'default' }: HeaderProps) {
           : `container ${styles.bar}`}
         >
           <Link
-              to="/catalog"
+              to={brandTo}
               className={isCatalog
                 ? "flex h-12.5 items-center gap-2.5 justify-self-start font-['Unbounded'] text-[32px] leading-10 font-semibold text-[#F1E3D3]!"
                 : styles.brand}
@@ -67,7 +69,7 @@ function Header({ cartCount = 0, variant = 'default' }: HeaderProps) {
                   ? `${catalogPill} ${styles.loginButton} border border-[#F1E3D3] text-[#F1E3D3]!`
                   : `${styles.pill} ${styles.pillOutline} ${styles.loginButton}`}
             >
-              {user ? 'Аккаунт' : 'Войти'}
+              {accountLabel}
             </Link>
 
             <Link
@@ -111,7 +113,7 @@ function Header({ cartCount = 0, variant = 'default' }: HeaderProps) {
                   className={styles.mobileLogin}
                   onClick={closeMenu}
               >
-                {user ? 'Аккаунт' : 'Войти'}
+                {accountLabel}
               </Link>
             </nav>
         )}
