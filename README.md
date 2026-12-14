@@ -1,6 +1,6 @@
-# Smart Ring — Frontend
+# AURING — Frontend
 
-Фронтенд проекта Smart Ring (учебный проект БГТУ).
+Фронтенд проекта AURING (учебный проект БГТУ).
 
 **Стек:** React, TypeScript, Vite, Node.js 22, Docker (nginx).
 
