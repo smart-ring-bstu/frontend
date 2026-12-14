@@ -1,0 +1,22 @@
+server {
+    listen 80;
+    server_name _;
+    root /usr/share/nginx/html;
+
+    location ~ ^/api(?:/|$) {
+        # Docker's embedded DNS resolves service names on a shared user-defined network.
+        resolver 127.0.0.11 valid=10s ipv6=off;
+        resolver_timeout 3s;
+        set $backend_upstream ${BACKEND_UPSTREAM};
+        proxy_pass http://$backend_upstream;
+        proxy_set_header Host $http_host;
+    }
+
+    location /assets/ {
+        try_files $uri =404;
+    }
+
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}
