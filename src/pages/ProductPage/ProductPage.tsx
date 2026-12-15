@@ -20,7 +20,7 @@ function ProductPage() {
 
   if (!catalog) {
     return (
-      <PageLayout title={TITLE}>
+      <PageLayout variant="catalog" longTitle title={TITLE}>
         <p className={styles.status} role={error ? 'alert' : 'status'}>{error ?? 'Загрузка…'}</p>
       </PageLayout>
     )
@@ -50,8 +50,8 @@ function ProductView({ variants }: { variants: CatalogVariant[] }) {
   }
 
   return (
-    <PageLayout title={TITLE} subtitle="Платежи, пульс и связь с телефоном в тонком ободке.">
-      <section className={styles.product}>
+    <PageLayout variant="catalog" longTitle title={TITLE} subtitle="Платежи, пульс и связь с телефоном в тонком ободке.">
+      <section className="grid min-w-0 items-start gap-6 lg:grid-cols-2 lg:gap-8">
         <RingPreview
           colors={RING_COLORS}
           engravings={ENGRAVINGS}
@@ -61,7 +61,7 @@ function ProductView({ variants }: { variants: CatalogVariant[] }) {
           onEngravingChange={setEngravingId}
         />
 
-        <div className={styles.info}>
+        <div className="flex min-w-0 flex-col rounded-(--radius-card) bg-(--bg-card) p-5 sm:p-8">
           <p className={styles.price}>{formatVariantPrice(matchingVariants)}</p>
           <p className={styles.status} aria-live="polite">
             {inStock ? (selectedVariant ? `В наличии: ${available} шт.` : 'В наличии') : 'Нет в наличии'}
