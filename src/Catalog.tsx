@@ -1,5 +1,10 @@
 import {useId, useState} from 'react';
+import {Link} from 'react-router-dom';
+import {getCatalog} from './api/shop';
+import type {RingColorId} from './api/types';
 import PageLayout from './components/PageLayout/PageLayout';
+import {useApiData} from './hooks/useApiData';
+import {AURING_MODEL, formatVariantPrice} from './utils/auring';
 
 type Audience = 'him' | 'her';
 type FilterCategory = 'all' | Audience;
@@ -11,37 +16,33 @@ const FILTERS: { category: FilterCategory; label: string }[] = [
 ];
 
 interface RingProduct {
-    id: string;
+    id: RingColorId;
     name: string;
     audienceLabel: string;
     categories: Audience[];
-    price: string;
     gradientStops: [string, string];
 }
 
 const PRODUCTS: RingProduct[] = [
     {
-        id: 'signature-gradient',
+        id: 'brand',
         name: 'Фирменный\nградиент',
         audienceLabel: 'Для него и для неё',
         categories: ['him', 'her'],
-        price: '19 900 ₽',
         gradientStops: ['#6B2CF5', '#0D70F2'],
     },
     {
-        id: 'rose-gold',
+        id: 'rose',
         name: 'Розовое золото',
         audienceLabel: 'Для неё',
         categories: ['her'],
-        price: '19 900 ₽',
         gradientStops: ['#D88C99', '#F2D0AA'],
     },
     {
-        id: 'sage',
+        id: 'mint',
         name: 'Шалфей',
         audienceLabel: 'Для него',
         categories: ['him'],
-        price: '19 900 ₽',
         gradientStops: ['#99C1B9', '#CFE5DF'],
     },
     {
@@ -49,7 +50,6 @@ const PRODUCTS: RingProduct[] = [
         name: 'Песок',
         audienceLabel: 'Для него и для неё',
         categories: ['him', 'her'],
-        price: '19 900 ₽',
         gradientStops: ['#E2C29D', '#F1E3D3'],
     },
 ];
@@ -57,6 +57,7 @@ const PRODUCTS: RingProduct[] = [
 export function Catalog() {
     const [activeFilter, setActiveFilter] = useState<FilterCategory>('all');
     const gradientPrefix = useId();
+    const { data: catalog, error } = useApiData(getCatalog);
 
     const filteredProducts = PRODUCTS.filter(
         (product) => activeFilter === 'all' || product.categories.includes(activeFilter),
@@ -67,7 +68,6 @@ export function Catalog() {
             variant="catalog"
             title="Каталог"
             subtitle="Четыре цвета одной модели. Выберите отделку и размер."
-            cartCount={1}
             footerLinks={null}
         >
             <div className="flex flex-col items-start gap-8">
@@ -90,14 +90,22 @@ export function Catalog() {
                     ))}
                 </div>
 
-                {/* Cards Container: gap 20px, width 1072px */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 w-full">
+                {error && <p role="alert">{error}</p>}
+                {!catalog && !error && <p role="status">Загрузка каталога…</p>}
+                {catalog && <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 w-full">
                     {filteredProducts.map((product) => {
                         const gradientId = `${gradientPrefix}-${product.id}`;
+                        const variants = catalog.filter((variant) =>
+                            variant.model === AURING_MODEL && variant.color === product.id,
+                        );
 
                         return (
-                            <article
+                            <Link
                                 key={product.id}
+                                to={`/product?color=${product.id}`}
+                                className="block min-w-0 rounded-[28px] no-underline!"
+                            >
+                            <article
                                 className="flex flex-col items-start pt-5 px-5 pb-6 gap-0.75 w-full min-w-0 min-h-[372.54px] bg-[#FBF4EC] rounded-[28px]"
                             >
                                 {/* Background: 213x213px, padding 31.5px 0, bg #0E1054, border-radius 20px */}
@@ -161,13 +169,17 @@ export function Catalog() {
                                 {/* Цена: padding-top 9px, Unbounded 500, 18px, line-height 22px, color #0E1054 */}
                                 <div className="pt-2.25 w-full h-7.75 flex items-center">
                   <span className="font-['Unbounded'] font-medium text-[18px] leading-5.5 text-[#0E1054]">
-                    {product.price}
+                    {formatVariantPrice(variants)}
                   </span>
                                 </div>
+                                <p className="text-[14px] leading-5.5 text-[#5A5C86]">
+                                    {variants.some((variant) => variant.availableQuantity > 0) ? 'В наличии' : 'Нет в наличии'}
+                                </p>
                             </article>
+                            </Link>
                         );
                     })}
-                </div>
+                </div>}
             </div>
         </PageLayout>
     );

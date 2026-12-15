@@ -6,6 +6,7 @@ import type { User } from '../../api/types'
 import { useAuth } from '../../hooks/useAuth'
 import Button from '../Button/Button'
 import PageLayout from '../PageLayout/PageLayout'
+import OrderHistory from './OrderHistory'
 
 export default function SignedInAccount({ user }: { user: User }) {
   const { setUser } = useAuth()
@@ -73,6 +74,7 @@ export default function SignedInAccount({ user }: { user: User }) {
           </Button>
         </div>
       </section>
+      <OrderHistory key={user.id} />
     </PageLayout>
   )
 }

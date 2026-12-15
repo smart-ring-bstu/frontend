@@ -10,7 +10,8 @@ import AuthCard from '../../components/AuthCard/AuthCard'
 import TextField from '../../components/TextField/TextField'
 import Button from '../../components/Button/Button'
 import styles from '../authForm.module.css'
-import { Link } from 'react-router-dom'
+import { Link, Navigate, useSearchParams } from 'react-router-dom'
+import { getPurchaseReturn, purchaseAuthPath } from '../../utils/purchaseReturn'
 import SignedInAccount from '../../components/AuthCard/SignedInAccount'
 
 type Field = 'name' | 'email' | 'password' | 'passwordRepeat' | 'agree'
@@ -28,6 +29,8 @@ function RegisterPage() {
   const [isLoading, setIsLoading] = useState(false)
  // const [user, setUser] = useState<User | null>(null)
   const { user, setUser, isChecking, sessionError } = useAuth()
+  const [search] = useSearchParams()
+  const returnTo = getPurchaseReturn(search)
 
   function validate(): FieldErrors {
     const result: FieldErrors = {}
@@ -70,7 +73,9 @@ function RegisterPage() {
       setIsLoading(false)
     }
   }
-  if (user && !isChecking) return <SignedInAccount user={user} />
+  if (user && !isChecking) {
+    return returnTo ? <Navigate to={returnTo} replace /> : <SignedInAccount user={user} />
+  }
   return (
     <PageLayout variant="catalog" longTitle title="Регистрация" subtitle="Создайте аккаунт за минуту.">
       <AuthCard
@@ -168,7 +173,7 @@ function RegisterPage() {
             </form>
 
             <p className={styles.switch}>
-              Уже есть аккаунт? <Link to="/login">Войти</Link>
+              Уже есть аккаунт? <Link to={purchaseAuthPath('/login', returnTo)}>Войти</Link>
             </p>
           </>
         )}

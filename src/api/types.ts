@@ -55,14 +55,64 @@ export interface ProductSpec {
   value: string
 }
 
-export interface Product {
+export interface CatalogVariant {
   id: number
+  model: string
+  color: string
+  size: string
+  availableQuantity: number
+  price: number
+}
+
+export interface CartItem {
+  variantId: number
+  model: string
+  color: string
+  size: string
+  quantity: number
+  availableQuantity: number
+  unitPrice: number
+  lineTotal: number
+}
+
+export interface Cart {
+  items: CartItem[]
+  total: number
+}
+
+interface Contact {
   name: string
-  tagline: string // подзаголовок в шапке
-  price: number // в рублях, целое число — форматируем при выводе
-  description: string
-  sizes: number[]
-  colors: RingColor[]
-  engravings: EngravingOption[]
-  specs: ProductSpec[]
+  phone: string
+  email: string
+}
+
+interface DeliveryAddress {
+  city: string
+  street: string
+  building: string
+  entrance?: string | null
+  apartment?: string | null
+  office?: string | null
+}
+
+export interface CheckoutRequest {
+  contact: Contact
+  deliveryAddress: DeliveryAddress
+}
+
+interface OrderItem {
+  ringId: number
+  variantId: number
+  model: string
+  color: string
+  size: string
+  unitPrice: number
+}
+
+export interface Order extends CheckoutRequest {
+  id: number
+  status: string
+  createdAt: string
+  total: number
+  items: OrderItem[]
 }

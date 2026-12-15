@@ -64,7 +64,7 @@ function RingPreview({
       </div>
       <p className={styles.caption}>{colorName}</p>
 
-      <div className={`${styles.options} ${styles.engravings}`} role="radiogroup" aria-label="Гравировка">
+      <div className={`${styles.options} ${styles.engravings}`} role="radiogroup" aria-label="Предпросмотр гравировки">
         {engravings.map((option) => (
           <button
             key={option.id}
@@ -80,7 +80,7 @@ function RingPreview({
           </button>
         ))}
       </div>
-      <p className={styles.caption}>{engravingName}</p>
+      <p className={styles.caption}>{engravingId === 'none' ? engravingName : `${engravingName} (предпросмотр)`}</p>
     </div>
   )
 }
