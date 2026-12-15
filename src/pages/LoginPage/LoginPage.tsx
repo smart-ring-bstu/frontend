@@ -10,7 +10,8 @@ import AuthCard from '../../components/AuthCard/AuthCard'
 import TextField from '../../components/TextField/TextField'
 import Button from '../../components/Button/Button'
 import styles from '../authForm.module.css'
-import { Link } from 'react-router-dom'
+import { Link, Navigate, useSearchParams } from 'react-router-dom'
+import { getPurchaseReturn, purchaseAuthPath } from '../../utils/purchaseReturn'
 
 import SignedInAccount from '../../components/AuthCard/SignedInAccount'
 
@@ -26,6 +27,8 @@ function LoginPage() {
   const [isLoading, setIsLoading] = useState(false)
   // const [user, setUser] = useState<User | null>(null)
   const { user, setUser, isChecking, sessionError } = useAuth()
+  const [search] = useSearchParams()
+  const returnTo = getPurchaseReturn(search)
 
   function validate(): FieldErrors {
     const result: FieldErrors = {}
@@ -59,7 +62,9 @@ function LoginPage() {
       setIsLoading(false)
     }
   }
-  if (user && !isChecking) return <SignedInAccount user={user} />
+  if (user && !isChecking) {
+    return returnTo ? <Navigate to={returnTo} replace /> : <SignedInAccount user={user} />
+  }
   return (
     <PageLayout variant="catalog" title="Вход" subtitle="Войдите в аккаунт, чтобы продолжить.">
       <AuthCard title="С возвращением" subtitle="Войдите, чтобы видеть заказы и данные кольца.">
@@ -115,7 +120,7 @@ function LoginPage() {
             </form>
 
             <p className={styles.switch}>
-                Нет аккаунта? <Link to="/register">Зарегистрироваться</Link>
+                Нет аккаунта? <Link to={purchaseAuthPath('/register', returnTo)}>Зарегистрироваться</Link>
             </p>
           </>
         )}

@@ -40,9 +40,9 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 9px solid #6339e8;
+  padding: 9px;
   border-radius: 50%;
-  background: #11105c;
+  background: var(--cart-ring-color, #6339e8);
 }
 
 .cart-ring-inner {
@@ -110,6 +110,21 @@
 
 .cart-quantity button:hover {
   background-color: #eee2d7;
+}
+
+.cart-quantity button:disabled,
+.cart-remove:disabled,
+.payment-section :disabled {
+  cursor: default;
+  opacity: 0.6;
+}
+
+.cart-remove {
+  margin-top: 6px;
+  color: var(--link);
+  font-size: 13px;
+  text-decoration: underline;
+  cursor: pointer;
 }
 
 .cart-quantity span {
@@ -285,24 +300,12 @@
 }
 
 
-/* Вход в аккаунт */
+/* Сообщения корзины */
 
-.cart-login-hint {
-  margin: 20px 0 0;
-  color: #777e9c;
-  font-size: 12px;
-}
-
-.cart-login-hint a {
-  color: #6339e8;
-  font-weight: 700;
-  text-decoration: underline;
-}
-
-.cart-success-message {
+.cart-error {
   margin: 12px 0 0;
-  color: #417a69;
-  font-size: 12px;
+  color: var(--color-error);
+  font-size: 14px;
 }
 
 .mobile-submit-button {
@@ -461,7 +464,7 @@
   .cart-ring {
     width: 44px;
     height: 44px;
-    border-width: 7px;
+    padding: 7px;
   }
 
   .cart-product-information {
@@ -550,9 +553,6 @@
     border-radius: 11px;
   }
 
-  .cart-login-hint {
-    font-size: 11px;
-  }
 }
 
 

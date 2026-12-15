@@ -24,7 +24,6 @@ function AboutTheCompany() {
       longTitle
       title="О компании"
       subtitle="Кто мы, как с нами связаться и где нас найти."
-      cartCount={1}
       footerLinks={{ privacy: "/privacy", returns: "/returns" }}
     >
       <section className="about-intro">

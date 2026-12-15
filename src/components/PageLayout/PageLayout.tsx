@@ -14,7 +14,6 @@ interface PageLayoutProps {
   children: ReactNode
   variant?: 'default' | 'catalog'
   longTitle?: boolean
-  cartCount?: number
   footerLinks?: FooterLinks | null
 }
 
@@ -24,7 +23,6 @@ function PageLayout({
   children,
   variant = 'default',
   longTitle = false,
-  cartCount,
   footerLinks,
 }: PageLayoutProps) {
   const isCatalog = variant === 'catalog'
@@ -39,7 +37,7 @@ function PageLayout({
       : styles.page}
     >
       <header className={isCatalog ? 'w-full min-h-74 bg-(--bg-hero)' : styles.hero}>
-        <Header variant={variant} cartCount={cartCount} />
+        <Header variant={variant} />
         <div className={isCatalog
           ? `${container} flex flex-col items-start gap-3.5 pt-8 pb-16`
           : `container ${styles.heroText}`}

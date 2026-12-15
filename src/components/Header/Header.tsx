@@ -3,6 +3,7 @@ import { Link, NavLink } from 'react-router-dom'
 import Logo, { CatalogLogo } from '../Logo/Logo'
 import styles from './Header.module.css'
 import { useAuth } from '../../hooks/useAuth'
+import { useCart } from '../../hooks/useCart'
 
 const NAV_LINKS = [
   { label: 'Каталог', to: '/catalog' },
@@ -12,12 +13,11 @@ const NAV_LINKS = [
 ]
 
 interface HeaderProps {
-  cartCount?: number
   variant?: 'default' | 'catalog'
   brandTo?: string
 }
 
-function Header({ cartCount = 0, variant = 'default', brandTo = '/' }: HeaderProps) {
+function Header({ variant = 'default', brandTo = '/' }: HeaderProps) {
   const { user } = useAuth()
   const accountLabel = user ? 'Аккаунт' : 'Войти'
   const [isMenuOpen, setIsMenuOpen] = useState(false)
@@ -72,14 +72,11 @@ function Header({ cartCount = 0, variant = 'default', brandTo = '/' }: HeaderPro
               {accountLabel}
             </Link>
 
-            <Link
-              to="/cart"
+            <CartLink
               className={isCatalog
                 ? `${catalogPill} bg-linear-to-r from-(--color-can-can) to-(--color-peach) text-white! transition-opacity hover:opacity-95`
                 : `${styles.pill} ${styles.pillAccent}`}
-            >
-              Корзина{cartCount > 0 && ` (${cartCount})`}
-            </Link>
+            />
 
             <button
                 type="button"
@@ -119,6 +116,12 @@ function Header({ cartCount = 0, variant = 'default', brandTo = '/' }: HeaderPro
         )}
       </div>
   )
+}
+
+function CartLink({ className }: { className: string }) {
+  const { cart } = useCart()
+  const count = cart?.items.reduce((total, item) => total + item.quantity, 0) ?? 0
+  return <Link to="/cart" className={className}>Корзина{count > 0 && ` (${count})`}</Link>
 }
 
 export default Header

@@ -1,3 +1,4 @@
+import { apiRequest } from './client'
 import { ApiError } from './errors'
 import type { AuthResponse, LoginRequest, RegisterRequest, User } from './types'
 
@@ -19,23 +20,8 @@ function checkResponse(response: Response) {
   )
 }
 
-async function post(path: string, data?: LoginRequest | RegisterRequest) {
-  const csrfResponse = await fetch(`${AUTH_URL}/csrf`)
-  checkResponse(csrfResponse)
-
-  const csrf: { headerName: string; token: string } = await csrfResponse.json()
-
-  const response = await fetch(`${AUTH_URL}${path}`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      [csrf.headerName]: csrf.token,
-    },
-    body: data === undefined ? undefined : JSON.stringify(data),
-  })
-
-  checkResponse(response)
-  return response
+function post(path: string, data?: LoginRequest | RegisterRequest) {
+  return apiRequest(`${AUTH_URL}${path}`, { method: 'POST', data, checkResponse })
 }
 
 export async function login(data: LoginRequest): Promise<AuthResponse> {
@@ -49,10 +35,13 @@ export async function register(data: RegisterRequest): Promise<AuthResponse> {
 }
 
 export async function getCurrentUser(): Promise<User | null> {
-  const response = await fetch(`${AUTH_URL}/me`)
+  const response = await apiRequest(`${AUTH_URL}/me`, {
+    checkResponse: (result) => {
+      if (result.status !== 401) checkResponse(result)
+    },
+  })
   if (response.status === 401) return null
 
-  checkResponse(response)
   const data: AuthResponse = await response.json()
   return data.user
 }
