@@ -4,7 +4,11 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  aspect-ratio: 1; /* всегда квадрат, на любой ширине */
+  width: 100%;
+  max-width: 504px;
+  min-width: 0;
+  aspect-ratio: 1;
+  justify-self: center;
   padding: 32px 24px;
   border-radius: var(--radius-card);
   background: var(--bg-product-preview);
@@ -51,8 +55,10 @@
 
 .options {
   display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
   gap: 16px;
-  margin-top: 13%;
+  margin-top: clamp(16px, 4vw, 48px);
 }
 
 .engravings {
@@ -118,6 +124,7 @@
 
 @media (max-width: 599px) {
   .preview {
+    aspect-ratio: auto;
     padding: 24px 16px;
   }
 
