@@ -14,6 +14,7 @@ import {
 } from '../../api/blog'
 import { getErrorMessage } from '../../api/errors'
 import { useAuth } from '../../hooks/useAuth'
+import coverStyles from '../BlogPage/BlogCover.module.css'
 import styles from './BlogEditorPage.module.css'
 
 const EMPTY_FORM: BlogPostInput = {
@@ -24,27 +25,55 @@ const EMPTY_FORM: BlogPostInput = {
   coverStyle: 'rose',
 }
 
-function BlogEditorPage() {
-  const { user, isChecking } = useAuth()
+export default function BlogEditorPage() {
+  const { user, isChecking, sessionError } = useAuth()
+
+  if (isChecking) {
+    return (
+      <PageLayout variant="catalog" title="Управление блогом" longTitle>
+        <p className={styles.notice} role="status">Проверяем авторизацию…</p>
+      </PageLayout>
+    )
+  }
+
+  if (user?.role !== 'DEVELOPER') {
+    return (
+      <PageLayout variant="catalog" title="Управление блогом" longTitle>
+        <div className={styles.accessCard}>
+          <h2>{sessionError ? 'Не удалось проверить доступ' : 'Доступ только для разработчиков'}</h2>
+          {sessionError && <p role="alert">{sessionError}</p>}
+          {!user && !sessionError ? (
+            <Link className={styles.primaryLink} to="/login">Войти в аккаунт</Link>
+          ) : (
+            <Link className={styles.primaryLink} to="/blog">Вернуться в блог</Link>
+          )}
+        </div>
+      </PageLayout>
+    )
+  }
+
+  return <BlogEditor key={user.id} userName={user.name} />
+}
+
+function BlogEditor({ userName }: { userName: string }) {
   const [posts, setPosts] = useState<BlogPost[]>([])
   const [form, setForm] = useState<BlogPostInput>(EMPTY_FORM)
   const [editingId, setEditingId] = useState<number | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [isSaving, setIsSaving] = useState(false)
   const [deletingId, setDeletingId] = useState<number | null>(null)
+  const [listError, setListError] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [success, setSuccess] = useState<string | null>(null)
 
   useEffect(() => {
-    if (!user) return
-
     let active = true
     getBlogPosts()
       .then((data) => {
         if (active) setPosts(data)
       })
       .catch((requestError: unknown) => {
-        if (active) setError(getErrorMessage(requestError))
+        if (active) setListError(getErrorMessage(requestError))
       })
       .finally(() => {
         if (active) setIsLoading(false)
@@ -53,7 +82,7 @@ function BlogEditorPage() {
     return () => {
       active = false
     }
-  }, [user])
+  }, [])
 
   function changeField<K extends keyof BlogPostInput>(field: K, value: BlogPostInput[K]) {
     setForm((current) => ({ ...current, [field]: value }))
@@ -82,6 +111,7 @@ function BlogEditorPage() {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (isLoading || isSaving || deletingId !== null) return
     setIsSaving(true)
     setError(null)
     setSuccess(null)
@@ -106,6 +136,7 @@ function BlogEditorPage() {
   }
 
   async function handleDelete(id: number) {
+    if (isSaving || deletingId !== null) return
     if (!window.confirm('Удалить эту статью? Восстановить её будет нельзя.')) return
 
     setDeletingId(id)
@@ -123,31 +154,11 @@ function BlogEditorPage() {
     }
   }
 
-  if (isChecking) {
-    return (
-      <PageLayout variant="catalog" title="Управление блогом" subtitle="Редактирование публикаций AURING.">
-        <p className={styles.notice}>Проверяем авторизацию…</p>
-      </PageLayout>
-    )
-  }
-
-  if (!user) {
-    return (
-      <PageLayout variant="catalog" title="Управление блогом" subtitle="Редактирование публикаций AURING.">
-        <div className={styles.accessCard}>
-          <h2>Войдите в аккаунт</h2>
-          <p>Чтобы создавать и редактировать статьи, необходимо авторизоваться.</p>
-          <Link className={styles.primaryLink} to="/login">Перейти ко входу</Link>
-        </div>
-      </PageLayout>
-    )
-  }
-
   return (
-    <PageLayout variant="catalog" title="Управление блогом" subtitle="Создавайте новые статьи и обновляйте опубликованные материалы.">
+    <PageLayout variant="catalog" title="Управление блогом" longTitle subtitle="Создавайте новые статьи и обновляйте опубликованные материалы.">
       <div className={styles.topLine}>
         <Link to="/blog" className={styles.backLink}>← Вернуться в блог</Link>
-        <span className={styles.userLabel}>Вы вошли как {user.name}</span>
+        <span className={styles.userLabel}>Вы вошли как {userName}</span>
       </div>
 
       <div className={styles.editorGrid}>
@@ -227,7 +238,7 @@ function BlogEditorPage() {
             {error && <p className={styles.error} role="alert">{error}</p>}
             {success && <p className={styles.success} role="status">{success}</p>}
 
-            <Button type="submit" isLoading={isSaving} loadingText="Сохраняем…">
+            <Button type="submit" disabled={isLoading || deletingId !== null} isLoading={isSaving} loadingText="Сохраняем…">
               {editingId === null ? 'Опубликовать статью' : 'Сохранить изменения'}
             </Button>
           </form>
@@ -243,43 +254,41 @@ function BlogEditorPage() {
           </div>
 
           {isLoading && <p className={styles.notice}>Загружаем список…</p>}
-          {!isLoading && posts.length === 0 && <p className={styles.notice}>Статей пока нет. Создайте первую публикацию.</p>}
+          {listError && <p className={styles.error} role="alert">{listError}</p>}
+          {!isLoading && !listError && posts.length === 0 && <p className={styles.notice}>Статей пока нет. Создайте первую публикацию.</p>}
 
           <div className={styles.postList}>
-            {posts.map((post) => {
-              const isOwner = post.authorId === user.id || post.authorId === null
-              return (
-                <article className={styles.postItem} key={post.id}>
-                  <div className={`${styles.postCover} ${styles[`cover${post.coverStyle[0].toUpperCase()}${post.coverStyle.slice(1)}`]}`} />
-                  <div className={styles.postInfo}>
-                    <span className={styles.postCategory}>{post.category}</span>
-                    <h3>{post.title}</h3>
-                    <p>{post.summary}</p>
-                    <small>{post.authorName ?? 'AURING'} · {new Date(post.createdAt).toLocaleDateString('ru-RU')}</small>
-                    {isOwner ? (
-                      <div className={styles.postActions}>
-                        <button type="button" onClick={() => startEditing(post)}>Редактировать</button>
-                        <button
-                          type="button"
-                          className={styles.deleteButton}
-                          disabled={deletingId === post.id}
-                          onClick={() => void handleDelete(post.id)}
-                        >
-                          {deletingId === post.id ? 'Удаляем…' : 'Удалить'}
-                        </button>
-                      </div>
-                    ) : (
-                      <span className={styles.readOnly}>Системная статья · только просмотр</span>
-                    )}
+            {posts.map((post) => (
+              <article className={styles.postItem} key={post.id}>
+                <div className={`${styles.postCover} ${coverStyles[post.coverStyle]}`} aria-hidden="true" />
+                <div className={styles.postInfo}>
+                  <span className={styles.postCategory}>{post.category}</span>
+                  <h3>{post.title}</h3>
+                  <p>{post.summary}</p>
+                  <small>{post.authorName ?? 'AURING'} · {new Date(post.createdAt).toLocaleDateString('ru-RU')}</small>
+                  <div className={styles.postActions}>
+                    <button
+                      type="button"
+                      disabled={isSaving || deletingId !== null}
+                      onClick={() => startEditing(post)}
+                    >
+                      Редактировать
+                    </button>
+                    <button
+                      type="button"
+                      className={styles.deleteButton}
+                      disabled={isSaving || deletingId !== null}
+                      onClick={() => void handleDelete(post.id)}
+                    >
+                      {deletingId === post.id ? 'Удаляем…' : 'Удалить'}
+                    </button>
                   </div>
-                </article>
-              )
-            })}
+                </div>
+              </article>
+            ))}
           </div>
         </section>
       </div>
     </PageLayout>
   )
 }
-
-export default BlogEditorPage

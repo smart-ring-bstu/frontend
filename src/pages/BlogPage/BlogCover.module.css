@@ -1,0 +1,3 @@
+.rose { background: linear-gradient(120deg, var(--color-can-can), var(--color-peach)); }
+.mint { background: linear-gradient(120deg, var(--color-shadow-green), var(--color-mint-light)); }
+.blue { background: linear-gradient(120deg, var(--logo-purple), var(--logo-blue)); }
