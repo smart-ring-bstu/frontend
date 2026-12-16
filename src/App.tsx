@@ -14,6 +14,7 @@ import RegisterPage from './pages/RegisterPage/RegisterPage';
 import ProductPage from './pages/ProductPage/ProductPage';
 import BlogPage from './pages/BlogPage/BlogPage';
 import BlogEditorPage from './pages/BlogEditorPage/BlogEditorPage';
+import BlogArticlePage from './pages/BlogArticlePage/BlogArticlePage';
 
 function App() {
     return (
@@ -29,6 +30,7 @@ function App() {
                         <Route path="/app" element={<AboutTheApp />} />
                         <Route path="/blog" element={<BlogPage />} />
                         <Route path="/blog/editor" element={<BlogEditorPage />} />
+                        <Route path="/blog/:articleId" element={<BlogArticlePage />} />
 
                         <Route path="/login" element={<LoginPage />} />
                         <Route path="/register" element={<RegisterPage />} />

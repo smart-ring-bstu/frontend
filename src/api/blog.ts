@@ -32,7 +32,7 @@ function checkResponse(response: Response) {
   const messages: Record<number, string> = {
     400: 'Проверьте заполнение полей статьи.',
     401: 'Для этого действия необходимо войти в аккаунт.',
-    403: 'У вас нет прав на изменение этой статьи.',
+    403: 'Управление блогом доступно только разработчикам.',
     404: 'Статья не найдена.',
   }
 
@@ -41,6 +41,11 @@ function checkResponse(response: Response) {
 
 export async function getBlogPosts(): Promise<BlogPost[]> {
   const response = await apiRequest(BLOG_URL, { checkResponse })
+  return response.json()
+}
+
+export async function getBlogPost(id: number, signal: AbortSignal): Promise<BlogPost> {
+  const response = await apiRequest(`${BLOG_URL}/${id}`, { signal, checkResponse })
   return response.json()
 }
 

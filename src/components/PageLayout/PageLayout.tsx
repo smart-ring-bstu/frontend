@@ -9,7 +9,7 @@ import styles from './PageLayout.module.css'
   children — то, что мы кладём «внутрь» компонента между <PageLayout>...</PageLayout>.
 */
 interface PageLayoutProps {
-  title: string
+  title?: string
   subtitle?: string
   children: ReactNode
   variant?: 'default' | 'catalog'
@@ -33,27 +33,29 @@ function PageLayout({
 
   return (
     <div className={isCatalog
-      ? `${styles.catalogPage} flex min-h-screen w-full flex-col items-center gap-16 bg-[#F1E3D3] pb-14`
+      ? `${styles.catalogPage} flex min-h-screen w-full flex-col items-center bg-[#F1E3D3] pb-14 ${title ? 'gap-16' : 'gap-8 sm:gap-12'}`
       : styles.page}
     >
-      <header className={isCatalog ? 'w-full min-h-74 bg-(--bg-hero)' : styles.hero}>
+      <header className={isCatalog ? `w-full bg-(--bg-hero) ${title ? 'min-h-74' : ''}` : styles.hero}>
         <Header variant={variant} />
-        <div className={isCatalog
-          ? `${container} flex flex-col items-start gap-3.5 pt-8 pb-16`
-          : `container ${styles.heroText}`}
-        >
-          <h1 className={isCatalog
-            ? `font-['Unbounded'] font-medium text-[#F1E3D3] ${titleSize}`
-            : styles.title}
+        {title && (
+          <div className={isCatalog
+            ? `${container} flex flex-col items-start gap-3.5 pt-8 pb-16`
+            : `container ${styles.heroText}`}
           >
-            {title}
-          </h1>
-          {subtitle && (
-            <p className={isCatalog ? 'max-w-140 text-[17px] leading-6.75' : styles.subtitle}>
-              {subtitle}
-            </p>
-          )}
-        </div>
+            <h1 className={isCatalog
+              ? `font-['Unbounded'] font-medium text-[#F1E3D3] ${titleSize}`
+              : styles.title}
+            >
+              {title}
+            </h1>
+            {subtitle && (
+              <p className={isCatalog ? 'max-w-140 text-[17px] leading-6.75' : styles.subtitle}>
+                {subtitle}
+              </p>
+            )}
+          </div>
+        )}
       </header>
 
       <main className={isCatalog ? `${container} grow` : `container ${styles.main}`}>
