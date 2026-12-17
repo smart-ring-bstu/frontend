@@ -169,6 +169,10 @@ textarea {
   box-shadow: 0 0 0 3px rgba(159, 196, 188, 0.2);
 }
 
+.contact-error {
+  color: var(--color-error);
+}
+
 .success-message {
   margin: 0;
   color: #417a69;

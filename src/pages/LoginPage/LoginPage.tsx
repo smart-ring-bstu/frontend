@@ -1,10 +1,9 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { login } from '../../api/auth'
-import { getErrorMessage } from '../../api/errors'
-//import type { User } from '../../api/types'
+import { getErrorMessage, getFieldErrors } from '../../api/errors'
 import { useAuth } from '../../hooks/useAuth'
-import { isValidEmail } from '../../utils/validation'
+import { normalizeEmail, validateEmail, validatePassword } from '../../utils/validation'
 import PageLayout from '../../components/PageLayout/PageLayout'
 import AuthCard from '../../components/AuthCard/AuthCard'
 import TextField from '../../components/TextField/TextField'
@@ -25,16 +24,16 @@ function LoginPage() {
   const [errors, setErrors] = useState<FieldErrors>({})
   const [formError, setFormError] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
-  // const [user, setUser] = useState<User | null>(null)
   const { user, setUser, isChecking, sessionError } = useAuth()
   const [search] = useSearchParams()
   const returnTo = getPurchaseReturn(search)
 
   function validate(): FieldErrors {
     const result: FieldErrors = {}
-    if (!email.trim()) result.email = 'Введите email'
-    else if (!isValidEmail(email)) result.email = 'Некорректный email'
-    if (!password) result.password = 'Введите пароль'
+    const emailError = validateEmail(normalizeEmail(email))
+    if (emailError) result.email = emailError
+    const passwordError = validatePassword(password)
+    if (passwordError) result.password = passwordError
     return result
   }
 
@@ -53,11 +52,13 @@ function LoginPage() {
 
     setIsLoading(true)
     try {
-      const response = await login({ email: email.trim(), password })
+      const response = await login({ email: normalizeEmail(email), password })
       setPassword('')
       setUser(response.user)
     } catch (error) {
-      setFormError(getErrorMessage(error))
+      const fieldErrors = getFieldErrors(error)
+      setErrors(fieldErrors)
+      if (!Object.keys(fieldErrors).length) setFormError(getErrorMessage(error))
     } finally {
       setIsLoading(false)
     }

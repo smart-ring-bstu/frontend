@@ -1,22 +1,49 @@
 import { useState, type FormEvent } from "react";
+import { getErrorMessage, getFieldErrors } from "./api/errors";
+import { sendFeedback } from "./api/feedback";
 import Button from "./components/Button/Button";
 import PageLayout from "./components/PageLayout/PageLayout";
 import "./AboutTheCompany.css";
 
 function AboutTheCompany() {
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [message, setMessage] = useState("");
   const [isSent, setIsSent] = useState(false);
+  const [isSending, setIsSending] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (isSending) return;
+    const form = event.currentTarget;
+    const fields = new FormData(form);
+    const value = (name: string) => String(fields.get(name) ?? '').trim();
 
-    setIsSent(true);
-    setName("");
-    setEmail("");
-    setMessage("");
+    setIsSent(false);
+    setError(null);
+    setFieldErrors({});
+    setIsSending(true);
+    try {
+      await sendFeedback({ name: value('name'), email: value('email'), message: value('message') });
+      form.reset();
+      setIsSent(true);
+    } catch (cause) {
+      const errors = getFieldErrors(cause);
+      setFieldErrors(errors);
+      if (!Object.keys(errors).length) setError(getErrorMessage(cause));
+    } finally {
+      setIsSending(false);
+    }
   };
+
+  function fieldProps(name: string) {
+    return {
+      name,
+      readOnly: isSending,
+      'aria-invalid': fieldErrors[name] ? true : undefined,
+      'aria-describedby': fieldErrors[name] ? `contact-${name}-error` : undefined,
+      onChange: () => setFieldErrors((previous) => ({ ...previous, [name]: '' })),
+    };
+  }
 
   return (
     <PageLayout
@@ -24,7 +51,6 @@ function AboutTheCompany() {
       longTitle
       title="О компании"
       subtitle="Кто мы, как с нами связаться и где нас найти."
-      footerLinks={{ privacy: "/privacy", returns: "/returns" }}
     >
       <section className="about-intro">
         <div className="intro-heading">
@@ -50,17 +76,18 @@ function AboutTheCompany() {
 
       <section className="about-contacts">
 
-        <form className="contact-form" onSubmit={handleSubmit}>
+        <form className="contact-form" onSubmit={handleSubmit} noValidate>
           <div className="form-field">
             <label htmlFor="contact-name">Имя</label>
             <input
               id="contact-name"
               type="text"
               placeholder="Как к вам обращаться"
-              value={name}
-              onChange={(event) => setName(event.target.value)}
+              autoComplete="name"
+              {...fieldProps('name')}
               required
             />
+            {fieldErrors.name && <p id="contact-name-error" className="contact-error" role="alert">{fieldErrors.name}</p>}
           </div>
 
           <div className="form-field">
@@ -71,10 +98,11 @@ function AboutTheCompany() {
               id="contact-email"
               type="email"
               placeholder="name@mail.ru"
-              value={email}
-              onChange={(event) => setEmail(event.target.value)}
+              autoComplete="email"
+              {...fieldProps('email')}
               required
             />
+            {fieldErrors.email && <p id="contact-email-error" className="contact-error" role="alert">{fieldErrors.email}</p>}
           </div>
 
           <div className="form-field">
@@ -82,21 +110,22 @@ function AboutTheCompany() {
             <textarea
               id="contact-message"
               placeholder="Чем мы можем помочь?"
-              value={message}
-              onChange={(event) => setMessage(event.target.value)}
+              {...fieldProps('message')}
               required
             />
+            {fieldErrors.message && <p id="contact-message-error" className="contact-error" role="alert">{fieldErrors.message}</p>}
           </div>
 
-          <Button type="submit" fullWidth={false} className="font-bold!">
+          <Button type="submit" fullWidth={false} className="font-bold!" isLoading={isSending} loadingText="Отправляем…">
             Отправить сообщение
           </Button>
 
           {isSent && (
             <p className="success-message" role="status">
-              Спасибо! Ваше сообщение подготовлено.
+              Спасибо! Ваше сообщение отправлено.
             </p>
           )}
+          {error && <p className="contact-error" role="alert">{error}</p>}
         </form>
 
         <div className="contact-information">

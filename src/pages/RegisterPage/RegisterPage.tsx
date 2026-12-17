@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { register } from '../../api/auth'
-import { getErrorMessage } from '../../api/errors'
-// import type { User } from '../../api/types'
+import { getErrorMessage, getFieldErrors } from '../../api/errors'
 import { useAuth } from '../../hooks/useAuth'
-import { isValidEmail, MIN_PASSWORD_LENGTH, MAX_PASSWORD_LENGTH } from '../../utils/validation'
+import { MAX_NAME_LENGTH, MIN_PASSWORD_LENGTH, normalizeEmail, validateEmail, validatePassword } from '../../utils/validation'
+import { DOCUMENTS } from '../../utils/documents'
 import PageLayout from '../../components/PageLayout/PageLayout'
 import AuthCard from '../../components/AuthCard/AuthCard'
 import TextField from '../../components/TextField/TextField'
@@ -27,23 +27,21 @@ function RegisterPage() {
   const [errors, setErrors] = useState<FieldErrors>({})
   const [formError, setFormError] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState(false)
- // const [user, setUser] = useState<User | null>(null)
   const { user, setUser, isChecking, sessionError } = useAuth()
   const [search] = useSearchParams()
   const returnTo = getPurchaseReturn(search)
 
   function validate(): FieldErrors {
     const result: FieldErrors = {}
-    if (!name.trim()) result.name = 'Введите имя'
-
-    if (!email.trim()) result.email = 'Введите email'
-    else if (!isValidEmail(email)) result.email = 'Некорректный email'
-
-    if (password.length < MIN_PASSWORD_LENGTH) {
-      result.password = `Пароль — не короче ${MIN_PASSWORD_LENGTH} символов`
-    } else if (password.length > MAX_PASSWORD_LENGTH) {
-      result.password = `Пароль — не длиннее ${MAX_PASSWORD_LENGTH} символов`
+    const normalizedName = name.trim()
+    if (!normalizedName) result.name = 'Введите имя'
+    else if (normalizedName.length > MAX_NAME_LENGTH) {
+      result.name = `Имя — не длиннее ${MAX_NAME_LENGTH} символов`
     }
+    const emailError = validateEmail(normalizeEmail(email))
+    if (emailError) result.email = emailError
+    const passwordError = validatePassword(password, MIN_PASSWORD_LENGTH)
+    if (passwordError) result.password = passwordError
     if (passwordRepeat !== password) result.passwordRepeat = 'Пароли не совпадают'
     if (!agree) result.agree = 'Нужно согласие с условиями'
     return result
@@ -63,12 +61,14 @@ function RegisterPage() {
 
     setIsLoading(true)
     try {
-      const response = await register({ name: name.trim(), email: email.trim(), password })
+      const response = await register({ name: name.trim(), email: normalizeEmail(email), password })
       setPassword('')
       setPasswordRepeat('')
       setUser(response.user)
     } catch (error) {
-      setFormError(getErrorMessage(error))
+      const fieldErrors = getFieldErrors(error)
+      setErrors(fieldErrors)
+      if (!Object.keys(fieldErrors).length) setFormError(getErrorMessage(error))
     } finally {
       setIsLoading(false)
     }
@@ -159,6 +159,11 @@ function RegisterPage() {
                 />
                 <span>Я согласен с условиями и политикой конфиденциальности</span>
               </label>
+              <p className={styles.switch}>
+                {Object.entries(DOCUMENTS).map(([path, title]) => (
+                  <Link key={path} to={path} target="_blank" rel="noopener" className="block">{title}</Link>
+                ))}
+              </p>
               {errors.agree && <p className={styles.fieldError}>{errors.agree}</p>}
 
               {formError && (

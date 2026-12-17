@@ -1,20 +1,34 @@
 import { Link } from 'react-router-dom'
-import { useState, type CSSProperties, type FormEvent } from 'react'
+import { useState, type CSSProperties, type FormEvent, type InputHTMLAttributes } from 'react'
 
-import { getErrorMessage } from '../../api/errors'
-import type { CartItem, Order } from '../../api/types'
+import { getErrorMessage, getFieldErrors } from '../../api/errors'
+import type { CartItem, CheckoutRequest, Order } from '../../api/types'
 import Button from '../../components/Button/Button'
 import PageLayout from '../../components/PageLayout/PageLayout'
 import { useAuth } from '../../hooks/useAuth'
 import { useCart } from '../../hooks/useCart'
 import { formatPrice, getRingColorName, RING_COLORS } from '../../utils/auring'
 import { purchaseAuthPath } from '../../utils/purchaseReturn'
+import { MAX_NAME_LENGTH, validateEmail, validatePhone } from '../../utils/validation'
 import paymentCardImage from '../../assets/payment-card.png'
 import paymentSbpImage from '../../assets/payment-sbp.png'
 
 import './CartPage.css'
 
 const CHECKOUT_FORM = 'checkout-form'
+
+function validateCheckout({ contact, deliveryAddress }: CheckoutRequest) {
+  const errors: Record<string, string> = {}
+  if (!deliveryAddress.city) errors['deliveryAddress.city'] = 'Введите город'
+  if (!deliveryAddress.street) errors['deliveryAddress.street'] = 'Введите улицу'
+  if (!deliveryAddress.building) errors['deliveryAddress.building'] = 'Введите номер дома'
+  if (!contact.name) errors['contact.name'] = 'Введите ФИО'
+  const phoneError = validatePhone(contact.phone)
+  if (phoneError) errors['contact.phone'] = phoneError
+  const emailError = validateEmail(contact.email)
+  if (emailError) errors['contact.email'] = emailError
+  return errors
+}
 
 function CartPage() {
   const { user, isChecking } = useAuth()
@@ -25,7 +39,6 @@ function CartPage() {
       longTitle
       title="Корзина"
       subtitle="Проверьте заказ и укажите адрес доставки."
-      footerLinks={{ privacy: '/privacy', returns: '/returns' }}
     >
       {isChecking && <p role="status">Проверяем сессию…</p>}
       {!isChecking && user && <SignedInCart />}
@@ -40,6 +53,7 @@ function SignedInCart() {
   const { cart, loadError, isBusy, refresh, setQuantity, removeItem, checkout } = useCart()
   const [cartError, setCartError] = useState<string | null>(null)
   const [orderError, setOrderError] = useState<string | null>(null)
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({})
   const [order, setOrder] = useState<Order | null>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
 
@@ -58,25 +72,40 @@ function SignedInCart() {
 
     const fields = new FormData(event.currentTarget)
     const value = (name: string) => String(fields.get(name) ?? '').trim()
+    const data: CheckoutRequest = {
+      contact: { name: value('name'), phone: value('phone'), email: value('email') },
+      deliveryAddress: {
+        city: value('city'),
+        street: value('street'),
+        building: value('building'),
+        entrance: value('entrance') || undefined,
+        apartment: value('apartment') || undefined,
+        office: value('office') || undefined,
+      },
+    }
 
     setOrderError(null)
+    const errors = validateCheckout(data)
+    setFieldErrors(errors)
+    if (Object.keys(errors).length) return
+
     setIsSubmitting(true)
     try {
-      setOrder(await checkout({
-        contact: { name: value('name'), phone: value('phone'), email: value('email') },
-        deliveryAddress: {
-          city: value('city'),
-          street: value('street'),
-          building: value('building'),
-          entrance: value('entrance') || undefined,
-          apartment: value('apartment') || undefined,
-          office: value('office') || undefined,
-        },
-      }))
+      setOrder(await checkout(data))
     } catch (error) {
-      setOrderError(getErrorMessage(error))
+      const validationErrors = getFieldErrors(error)
+      setFieldErrors(validationErrors)
+      if (!Object.keys(validationErrors).length) setOrderError(getErrorMessage(error))
     } finally {
       setIsSubmitting(false)
+    }
+  }
+
+  function fieldProps(path: string) {
+    return {
+      error: fieldErrors[path],
+      readOnly: isSubmitting,
+      onChange: () => setFieldErrors((previous) => ({ ...previous, [path]: '' })),
     }
   }
 
@@ -123,25 +152,25 @@ function SignedInCart() {
         </div>
         {cartError && <p className="cart-error" role="alert">{cartError}</p>}
 
-        <form id={CHECKOUT_FORM} className="cart-form" onSubmit={handleSubmit}>
+        <form id={CHECKOUT_FORM} className="cart-form" onSubmit={handleSubmit} noValidate>
           <section className="cart-form-section">
             <h3 className="cart-section-title">Доставка</h3>
             <div className="delivery-fields">
-              <input name="city" aria-label="Город" placeholder="Город" maxLength={100} required />
-              <input name="street" aria-label="Улица" placeholder="Улица" maxLength={200} required />
-              <input name="building" aria-label="Дом" placeholder="Дом" maxLength={40} required />
-              <input name="entrance" aria-label="Подъезд" placeholder="Подъезд" maxLength={20} />
-              <input name="apartment" aria-label="Квартира" placeholder="Квартира" maxLength={40} />
-              <input name="office" aria-label="Офис" placeholder="Офис" maxLength={40} />
+              <CheckoutField name="city" label="Город" maxLength={100} required {...fieldProps('deliveryAddress.city')} />
+              <CheckoutField name="street" label="Улица" maxLength={200} required {...fieldProps('deliveryAddress.street')} />
+              <CheckoutField name="building" label="Дом" maxLength={40} required {...fieldProps('deliveryAddress.building')} />
+              <CheckoutField name="entrance" label="Подъезд" maxLength={20} {...fieldProps('deliveryAddress.entrance')} />
+              <CheckoutField name="apartment" label="Квартира" maxLength={40} {...fieldProps('deliveryAddress.apartment')} />
+              <CheckoutField name="office" label="Офис" maxLength={40} {...fieldProps('deliveryAddress.office')} />
             </div>
           </section>
 
           <section className="cart-form-section">
             <h3 className="cart-section-title">Контакты</h3>
             <div className="contact-fields">
-              <input name="name" aria-label="ФИО" placeholder="ФИО" autoComplete="name" maxLength={100} required />
-              <input name="phone" type="tel" aria-label="Номер телефона" placeholder="Номер телефона" autoComplete="tel" maxLength={40} required />
-              <input name="email" type="email" aria-label="Электронная почта" placeholder="Электронная почта" autoComplete="email" maxLength={254} required />
+              <CheckoutField name="name" label="ФИО" autoComplete="name" maxLength={MAX_NAME_LENGTH} required {...fieldProps('contact.name')} />
+              <CheckoutField name="phone" type="tel" label="Номер телефона" autoComplete="tel" required {...fieldProps('contact.phone')} />
+              <CheckoutField name="email" type="email" label="Электронная почта" autoComplete="email" required {...fieldProps('contact.email')} />
             </div>
           </section>
 
@@ -169,10 +198,6 @@ function SignedInCart() {
           </section>
 
           {orderError && <p className="cart-error" role="alert">{orderError}</p>}
-
-          <Button type="submit" className="mobile-submit-button font-bold!" disabled={isBusy || cartEmpty} isLoading={isSubmitting} loadingText="Оформляем…">
-            Оформить заказ
-          </Button>
         </form>
       </div>
 
@@ -194,6 +219,22 @@ function SignedInCart() {
           Оформить заказ
         </Button>
       </aside>
+    </div>
+  )
+}
+
+function CheckoutField({ label, error, ...props }: InputHTMLAttributes<HTMLInputElement> & {
+  label: string
+  error?: string
+}) {
+  const errorId = `checkout-${props.name}-error`
+  return (
+    <div>
+      <input {...props} aria-label={label} placeholder={label}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? errorId : undefined}
+      />
+      {error && <p id={errorId} className="cart-field-error" role="alert">{error}</p>}
     </div>
   )
 }

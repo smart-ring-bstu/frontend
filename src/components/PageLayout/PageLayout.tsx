@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import Header from '../Header/Header'
-import Footer, { type FooterLinks } from '../Footer/Footer'
+import Footer from '../Footer/Footer'
 import styles from './PageLayout.module.css'
 
 /*
@@ -14,7 +14,6 @@ interface PageLayoutProps {
   children: ReactNode
   variant?: 'default' | 'catalog'
   longTitle?: boolean
-  footerLinks?: FooterLinks | null
 }
 
 function PageLayout({
@@ -23,7 +22,6 @@ function PageLayout({
   children,
   variant = 'default',
   longTitle = false,
-  footerLinks,
 }: PageLayoutProps) {
   const isCatalog = variant === 'catalog'
   const container = 'mx-auto w-full max-w-280 px-6'
@@ -62,7 +60,7 @@ function PageLayout({
         {children}
       </main>
 
-      <Footer variant={variant} links={footerLinks} />
+      <Footer variant={variant} />
     </div>
   )
 }

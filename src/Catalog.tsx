@@ -4,7 +4,7 @@ import {getCatalog} from './api/shop';
 import type {RingColorId} from './api/types';
 import PageLayout from './components/PageLayout/PageLayout';
 import {useApiData} from './hooks/useApiData';
-import {AURING_MODEL, formatVariantPrice} from './utils/auring';
+import {AURING_MODEL, formatVariantPrice, getRingColorName} from './utils/auring';
 
 type Audience = 'him' | 'her';
 type FilterCategory = 'all' | Audience;
@@ -17,7 +17,6 @@ const FILTERS: { category: FilterCategory; label: string }[] = [
 
 interface RingProduct {
     id: RingColorId;
-    name: string;
     audienceLabel: string;
     categories: Audience[];
     gradientStops: [string, string];
@@ -26,28 +25,24 @@ interface RingProduct {
 const PRODUCTS: RingProduct[] = [
     {
         id: 'brand',
-        name: 'Фирменный\nградиент',
         audienceLabel: 'Для него и для неё',
         categories: ['him', 'her'],
         gradientStops: ['#6B2CF5', '#0D70F2'],
     },
     {
         id: 'rose',
-        name: 'Розовое золото',
         audienceLabel: 'Для неё',
         categories: ['her'],
         gradientStops: ['#D88C99', '#F2D0AA'],
     },
     {
         id: 'mint',
-        name: 'Шалфей',
         audienceLabel: 'Для него',
         categories: ['him'],
         gradientStops: ['#99C1B9', '#CFE5DF'],
     },
     {
         id: 'sand',
-        name: 'Песок',
         audienceLabel: 'Для него и для неё',
         categories: ['him', 'her'],
         gradientStops: ['#E2C29D', '#F1E3D3'],
@@ -68,7 +63,6 @@ export function Catalog() {
             variant="catalog"
             title="Каталог"
             subtitle="Четыре цвета одной модели. Выберите отделку и размер."
-            footerLinks={null}
         >
             <div className="flex flex-col items-start gap-8">
                 {/* Group - Фильтр: gap 10px, height 42px */}
@@ -155,7 +149,7 @@ export function Catalog() {
                                 {/* Product heading: padding-top 13px, Unbounded 500, 17px, line-height 20px */}
                                 <div className="pt-3.25 w-full">
                                     <h2 className="font-['Unbounded'] font-medium text-[17px] leading-5 text-[#0E1054] whitespace-pre-line wrap-break-word">
-                                        {product.name}
+                                        {getRingColorName(product.id)}
                                     </h2>
                                 </div>
 

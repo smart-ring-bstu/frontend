@@ -316,7 +316,7 @@ function HomePage() {
         </section>
       </main>
 
-      <Footer variant="catalog" links={{ privacy: "/privacy", returns: "/returns" }} />
+      <Footer variant="catalog" />
     </div>
   );
 }
