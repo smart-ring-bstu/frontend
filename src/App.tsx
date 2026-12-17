@@ -15,6 +15,8 @@ import ProductPage from './pages/ProductPage/ProductPage';
 import BlogPage from './pages/BlogPage/BlogPage';
 import BlogEditorPage from './pages/BlogEditorPage/BlogEditorPage';
 import BlogArticlePage from './pages/BlogArticlePage/BlogArticlePage';
+import DocumentPage from './pages/DocumentPage';
+import { DOCUMENTS } from './utils/documents';
 
 function App() {
     return (
@@ -35,6 +37,9 @@ function App() {
                         <Route path="/login" element={<LoginPage />} />
                         <Route path="/register" element={<RegisterPage />} />
                         <Route path="/product" element={<ProductPage />} />
+                        {Object.entries(DOCUMENTS).map(([path, title]) => (
+                            <Route key={path} path={path} element={<DocumentPage title={title} />} />
+                        ))}
 
                         <Route path="*" element={<Navigate to="/" replace />} />
                     </Routes>

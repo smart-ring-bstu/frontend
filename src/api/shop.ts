@@ -1,5 +1,5 @@
 import { apiRequest } from './client'
-import { ApiError } from './errors'
+import { ApiError, readProblem } from './errors'
 import type { Cart, CatalogVariant, CheckoutRequest, Order } from './types'
 
 const SHOP_URL = '/api/v1'
@@ -7,20 +7,18 @@ const SHOP_URL = '/api/v1'
 async function checkShopResponse(response: Response) {
   if (response.ok) return
 
-  if (response.headers.get('Content-Type')?.includes('application/problem+json')) {
-    const problem: { detail?: unknown } | null = await response.json().catch(() => null)
-    if (typeof problem?.detail === 'string' && problem.detail.trim()) {
-      throw new ApiError(problem.detail, response.status)
-    }
-  }
-
+  const problem = await readProblem(response)
   const messages: Record<number, string> = {
     400: 'Проверьте введённые данные',
     401: 'Войдите в аккаунт, чтобы продолжить',
     403: 'Не удалось подтвердить сессию. Повторите попытку',
     409: 'Корзина или наличие товара изменились. Проверьте заказ и повторите попытку',
   }
-  throw new ApiError(messages[response.status] ?? 'Ошибка сервера, попробуйте позже', response.status)
+  throw new ApiError(
+    problem?.detail || messages[response.status] || 'Ошибка сервера, попробуйте позже',
+    response.status,
+    problem?.fields,
+  )
 }
 
 export async function getCatalog(signal?: AbortSignal): Promise<CatalogVariant[]> {

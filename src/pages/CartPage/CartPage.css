@@ -308,8 +308,14 @@
   font-size: 14px;
 }
 
-.mobile-submit-button {
-  display: none;
+.cart-field-error {
+  margin: 4px 0 0;
+  color: var(--color-error);
+  font-size: 13px;
+}
+
+.cart-form input[aria-invalid="true"] {
+  border-color: var(--color-error);
 }
 
 
@@ -396,12 +402,7 @@
 
   .cart-summary {
     position: static;
-    grid-row: 1;
     padding: 25px;
-  }
-
-  .cart-left-column {
-    grid-row: 2;
   }
 
   .cart-product {
@@ -421,10 +422,6 @@
     margin-top: 22px;
   }
 
-  .mobile-submit-button {
-    display: block;
-    margin-top: 24px;
-  }
 }
 
 

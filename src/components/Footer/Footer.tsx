@@ -1,22 +1,14 @@
+import { Link } from 'react-router-dom'
+import { DOCUMENTS } from '../../utils/documents'
 import styles from './Footer.module.css'
-
-export interface FooterLinks {
-  privacy: string
-  returns: string
-}
-
-const defaultLinks: FooterLinks = { privacy: '#/privacy', returns: '#/returns' }
 
 interface FooterProps {
   variant?: 'default' | 'catalog'
-  links?: FooterLinks | null
 }
 
-function Footer({ variant = 'default', links = defaultLinks }: FooterProps) {
+function Footer({ variant = 'default' }: FooterProps) {
   const year = new Date().getFullYear()
   const isCatalog = variant === 'catalog'
-  const Documents = links ? 'nav' : 'div'
-  const Document = links ? 'a' : 'span'
 
   return (
     <footer className={isCatalog ? 'w-full' : styles.footer}>
@@ -25,16 +17,16 @@ function Footer({ variant = 'default', links = defaultLinks }: FooterProps) {
         : `container ${styles.inner}`}
       >
         <span>© {year} AURING</span>
-        <Documents
+        <nav
           className={isCatalog
             ? 'flex flex-wrap items-center gap-1.5 [&_a]:text-inherit! [&_a:hover]:underline'
             : styles.links}
-          aria-label={links ? 'Документы' : undefined}
+          aria-label="Документы"
         >
-          <Document href={links?.privacy}>Политика конфиденциальности</Document>
+          <Link to="/privacy">{DOCUMENTS['/privacy']}</Link>
           <span aria-hidden="true">·</span>
-          <Document href={links?.returns}>Условия возврата</Document>
-        </Documents>
+          <Link to="/returns">{DOCUMENTS['/returns']}</Link>
+        </nav>
       </div>
     </footer>
   )

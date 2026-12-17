@@ -86,9 +86,10 @@ function ProductView({ variants }: { variants: CatalogVariant[] }) {
                 </button>
               ))}
             </div>
-            <a href="#/size-guide" className={styles.sizeGuide}>
+            {/* The size guide is seeded by V4__create_blog_posts.sql. */}
+            <Link to="/blog/2" className={styles.sizeGuide}>
               Как подобрать размер
-            </a>
+            </Link>
           </div>
 
           <AddToCart key={`${colorId}-${size}`} variant={selectedVariant} inStock={inStock} />
